@@ -41,24 +41,19 @@ class Util
         } else {
             $templateDirectory = static::$customTemplateDirectory;
         }
-        $buffer = false;
-        if (ob_get_length() > 0) {
-            $buffer = ob_get_contents();
-            ob_clean();
-        }
-        ob_start();
-        if (!file_exists($templateDirectory.$templateFileName.'.phtml')) {
+        $template = $templateDirectory.$templateFileName.'.phtml';
+        if (!file_exists($template)) {
             return '';
         }
-        include_once $templateDirectory.$templateFileName.'.phtml';
-        $parsedHTML = ob_get_contents();
-        ob_clean();
-        if (false !== $buffer) {
-            ob_start();
-            echo $buffer;
-        }
 
-        return $parsedHTML;
+        ob_start();
+        try {
+            include $template;
+
+            return ob_get_contents();
+        } finally {
+            ob_end_clean();
+        }
     }
 
     /**
