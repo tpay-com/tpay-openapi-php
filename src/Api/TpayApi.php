@@ -288,7 +288,7 @@ class TpayApi
     private function refreshTokenAfterUnauthorized()
     {
         if ($this->usingCustomToken) {
-            return null;
+            return;
         }
         try {
             $this->cache->delete($this->getTokenCacheKey($this->getAuthFields()));
@@ -300,7 +300,7 @@ class TpayApi
         try {
             $this->authorize(true);
         } catch (TpayThrowable $exception) {
-            return null;
+            return;
         }
 
         foreach ($this->apis as $api) {

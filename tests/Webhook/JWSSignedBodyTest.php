@@ -100,9 +100,7 @@ class JWSSignedBodyTest extends TestCase
         }
     }
 
-    /**
-     * multipart/form-data: PHP does not expose the body in php://input (empty string) and fills $_POST from the parts.
-     */
+    /** multipart/form-data: PHP does not expose the body in php://input (empty string) and fills $_POST from the parts. */
     public function testMultipartFormDataIsRejected()
     {
         $post = ['id' => '1010', 'event' => 'ALIAS_UNREGISTER', 'msg_value' => ['value' => 'anything', 'type' => 'UID']];
