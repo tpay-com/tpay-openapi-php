@@ -12,6 +12,9 @@ class ExamplesConfig
     const MERCHANT_CLIENT_ID = '--put--your--client--id--here';
     const MERCHANT_CLIENT_SECRET = '--put--your--client--secret--here';
     const MERCHANT_CONFIRMATION_CODE = '--put--your--confirmation-code--here';
+
+    // Your merchant (seller) id in Tpay, required to verify BLIK alias notifications
+    const MERCHANT_ID = 0;
     const MERCHANT_RSA_KEY = '--put--your--RSA-key--here';
 
     public function __construct()

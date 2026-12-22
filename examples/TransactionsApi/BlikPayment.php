@@ -25,7 +25,7 @@ final class BlikPayment extends ExamplesConfig
 
     protected function processPayment($blikCode)
     {
-        $cache = new Cache(null, new SimpleCache(new FilesystemCache(__DIR__.'/cache/')));
+        $cache = Cache::fromPsr16(new SimpleCache(new FilesystemCache(__DIR__.'/cache/')));
         $TpayApi = new TpayApi($cache, self::MERCHANT_CLIENT_ID, self::MERCHANT_CLIENT_SECRET, true, 'read');
         $transaction = $TpayApi->transactions()->createTransaction($this->getRequestBody());
         if (isset($transaction['transactionId'])) {

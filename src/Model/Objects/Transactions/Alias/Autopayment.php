@@ -11,6 +11,7 @@ use Tpay\OpenApi\Model\Fields\BlikPaymentData\Autopayment\TotalLimitAmount;
 use Tpay\OpenApi\Model\Fields\Recursive\ExpirationDate;
 use Tpay\OpenApi\Model\Objects\Objects;
 
+/** @psalm-api */
 class Autopayment extends Objects
 {
     const OBJECT_FIELDS = [

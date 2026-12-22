@@ -16,6 +16,7 @@ use Tpay\OpenApi\Model\Fields\Address\RoomNumber;
 use Tpay\OpenApi\Model\Fields\Address\Street;
 use Tpay\OpenApi\Model\Objects\Objects;
 
+/** @psalm-api */
 class Address extends Objects
 {
     const OBJECT_FIELDS = [

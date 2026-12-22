@@ -7,17 +7,25 @@ use PHPUnit\Framework\TestCase;
 use Tpay\OpenApi\Api\Collect\CollectApi;
 use Tpay\OpenApi\Model\Fields\Token\AccessToken;
 use Tpay\OpenApi\Model\Objects\Authorization\Token;
-use Tpay\Tests\OpenApi\Mock\CurlMock;
+use Tpay\Tests\OpenApi\Mock\HttpClientStub;
 
 /**
  * @covers \Tpay\OpenApi\Api\Collect\CollectApi
  */
 class CollectApiTest extends TestCase
 {
+    /** @var HttpClientStub */
+    private $http;
+
+    protected function setUp(): void
+    {
+        $this->http = HttpClientStub::queue();
+    }
+
     /** @dataProvider validBankAccountData */
     public function testAddingValidBankAccount($accountNumber, $ownerName, $additionalInformation)
     {
-        $collectApi = $this->createCollectApiWithCurlMock('ok');
+        $collectApi = $this->createCollectApiWithHttpClientStub('ok');
 
         $result = $collectApi->addBankAccount($accountNumber, $ownerName, $additionalInformation);
 
@@ -27,7 +35,7 @@ class CollectApiTest extends TestCase
     /** @dataProvider invalidBankAccountData */
     public function testAddingInvalidBankAccount($accountNumber, $ownerName, $additionalInformation, $exception, $exceptionMessage)
     {
-        $collectApi = $this->createCollectApiWithCurlMock('error');
+        $collectApi = $this->createCollectApiWithHttpClientStub('error');
 
         $this->expectException($exception);
         $this->expectExceptionMessage($exceptionMessage);
@@ -107,7 +115,7 @@ class CollectApiTest extends TestCase
         ];
     }
 
-    private function createCollectApiWithCurlMock($response)
+    private function createCollectApiWithHttpClientStub($response)
     {
         $accessToken = $this->createMock(AccessToken::class);
 
@@ -115,9 +123,9 @@ class CollectApiTest extends TestCase
 
         $token->access_token = $accessToken;
 
-        $collectApi = new CollectApi($token, false);
+        $collectApi = new CollectApi($token, false, $this->http->transport());
 
-        CurlMock::setConsecutiveReturnedTransfers(json_encode($response));
+        $this->http->respondWith(json_encode($response));
 
         return $collectApi;
     }

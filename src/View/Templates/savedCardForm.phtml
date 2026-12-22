@@ -1,5 +1,10 @@
-<?php use Tpay\OpenApi\Locale\Lang; ?>
-<link rel="stylesheet" type="text/css" href="<?php echo $data['static_files_url'] ?>View/Styles/style.css"/>
+<?php
+use Tpay\OpenApi\Locale\Lang;
+use Tpay\OpenApi\Utilities\Util;
+
+/** All dynamic values are encoded for their output context (Util::escapeHtml(), Util::escapeJs(), Util::sanitizeUrl()). */
+?>
+<link rel="stylesheet" type="text/css" href="<?php echo Util::escapeHtml(Util::sanitizeUrl($data['static_files_url'])) ?>View/Styles/style.css"/>
 <div class="tpay-insidebg" id="main-payment">
     <div class="tpay-header-wrapper">
         <div class="tpay-header-logo">
@@ -8,24 +13,45 @@
         <div class="tpay-header-belt"></div>
     </div>
     <div class="tpay-panel-inside-content">
-        <?php if (!empty($data['userCards'])) { ?>
+        <?php
+        $validUserCards = [];
+        if (!empty($data['userCards']) && is_array($data['userCards'])) {
+            foreach ($data['userCards'] as $card) {
+                if (!is_array($card)) {
+                    continue;
+                }
+                $resolvedCardId = null;
+                foreach (['cardId', 'id'] as $idKey) {
+                    if (isset($card[$idKey]) && (is_string($card[$idKey]) || is_int($card[$idKey])) && '' !== trim((string) $card[$idKey])) {
+                        $resolvedCardId = (string) $card[$idKey];
+                        break;
+                    }
+                }
+                if (null === $resolvedCardId) {
+                    continue;
+                }
+                $card['resolvedCardId'] = $resolvedCardId;
+                $validUserCards[] = $card;
+            }
+        }
+        if (!empty($validUserCards)) { ?>
             <form method="post"
                   id="saved_card_payment_form"
                   name="saved_card_payment_form"
                   class="tpay-cards-choice"
-                  action="<?php echo $data['payment_redirect_path'] ?>"
+                  action="<?php echo Util::escapeHtml(Util::sanitizeUrl($data['payment_redirect_path'])) ?>"
             >
                 <div id="saved_card_payment" style="visibility: visible">
                     <?php
-                    foreach ($data['userCards'] as $card) { ?>
+                    foreach ($validUserCards as $card) { ?>
                         <div>
                             <input type="radio" name="savedId"
-                                   id="cardN<?php echo $card['cardId'] ?>"
-                                   value="<?php echo $card['cardId'] ?>"/>
-                            <label for="cardN<?php echo $card['cardId'] ?>"><?php Lang::lang('saved_card_label');
-                                echo $card['shortCode'];
+                                   id="cardN<?php echo Util::escapeHtml($card['resolvedCardId']) ?>"
+                                   value="<?php echo Util::escapeHtml($card['resolvedCardId']) ?>"/>
+                            <label for="cardN<?php echo Util::escapeHtml($card['resolvedCardId']) ?>"><?php Lang::lang('saved_card_label');
+                                echo Util::escapeHtml(isset($card['shortCode']) ? $card['shortCode'] : '');
                                 if (isset($card['vendor'])) { ?>
-                                    <div id="saved_icon" class="tpay-<?php echo $card['vendor'] ?>-icon"></div>
+                                    <div id="saved_icon" class="tpay-<?php echo Util::escapeHtml($card['vendor']) ?>-icon"></div>
                                 <?php } ?>
                             </label>
                         </div>
@@ -37,7 +63,7 @@
                 </div>
             </form>
             <div id="card_form" style="display: none">
-                <?php echo $data['new_card_form']; ?>
+                <?php echo $data['new_card_form']; // HTML rendered from gate.phtml, already encoded ?>
             </div>
         <?php } else {
             echo $data['new_card_form'];
@@ -45,17 +71,17 @@
         <div class="tpay-amPmCheckbox">
             <input id="tpay-cards-accept-regulations-checkbox" type="checkbox" name="regulations" value="0">
             <label for="tpay-cards-accept-regulations-checkbox" class="tpay-info-label">
-                <?php Lang::lang('accept') ?> <a href="<?php echo $data['regulation_url'] ?>"
-                                               target="_blank"><?php Lang::lang('regulations_url') ?></a>
+                <?php Lang::lang('accept') ?> <a href="<?php echo Util::escapeHtml(Util::sanitizeUrl($data['regulation_url'])) ?>"
+                                               target="_blank" rel="noopener noreferrer"><?php Lang::lang('regulations_url') ?></a>
                 <?php Lang::lang('regulations'); ?>
             </label>
         </div>
         <div class="tpay-buttons-holder">
             <div id="loading_scr" style="display:none">
-                <img src="<?php echo $data[STATIC_FILES_URL] ?>View/Images/loading.gif"
+                <img src="<?php echo Util::escapeHtml(Util::sanitizeUrl($data['static_files_url'])) ?>View/Images/loading.gif"
                      style="vertical-align: middle;" alt="loading-icon"/><?php Lang::lang('processing') ?>
             </div>
-            <input class="tpay-pay-button" id="card_continue_btn" type="submit" value="<?php Lang::lang('pay') ?>"/>
+            <input class="tpay-pay-button" id="card_continue_btn" type="submit" value="<?php echo Util::escapeHtml(Lang::get('pay')) ?>"/>
         </div>
     </div>
 </div>

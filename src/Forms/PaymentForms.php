@@ -2,17 +2,39 @@
 
 namespace Tpay\OpenApi\Forms;
 
+use Tpay\OpenApi\Locale\Lang;
 use Tpay\OpenApi\Utilities\Util;
 
+/** @psalm-api */
 class PaymentForms
 {
     const PAYMENT_FORM = 'paymentForm';
     const TPAY_TERMS_OF_SERVICE_URL = 'https://secure.tpay.com/regulamin.pdf';
 
-    /** @param string $language */
-    public function __construct($language = 'en')
+    /** @var string */
+    private $language;
+
+    /** @var null|string */
+    private $libraryPath;
+
+    /** @var null|string */
+    private $templateDirectory;
+
+    /**
+     * The settings apply to this object only (the global Lang and Util settings are not changed).
+     *
+     * @param string      $language          'en' or 'pl'
+     * @param null|string $libraryPath       URL of the SDK static files, default: Util::$libraryPath
+     * @param null|string $templateDirectory directory with own templates, default: Util::$customTemplateDirectory
+     */
+    public function __construct($language = 'en', ?string $libraryPath = null, ?string $templateDirectory = null)
     {
-        Util::setLanguage($language);
+        $current = Lang::$currentLanguage;
+        Lang::setLang($language); // throws for an unsupported language
+        Lang::$currentLanguage = $current;
+        $this->language = $language;
+        $this->libraryPath = $libraryPath;
+        $this->templateDirectory = $templateDirectory;
     }
 
     /**
@@ -29,7 +51,7 @@ class PaymentForms
             'action_url' => $formActionUrl,
         ];
 
-        return Util::parseTemplate('blikForm', $data);
+        return $this->render('blikForm', $data);
     }
 
     /**
@@ -62,7 +84,7 @@ class PaymentForms
             'is_simple' => $isSimple,
         ];
 
-        return Util::parseTemplate('bankSelection', $data);
+        return $this->render('bankSelection', $data);
     }
 
     /**
@@ -73,7 +95,9 @@ class PaymentForms
      * @param bool   $cardSaveAllowed     set true if your want to display the save card checkbox
      * @param bool   $payerFields         set true if you want to display the name and email fields in card form.
      *                                    Otherwise you will need to get those values from your DataBase.
-     * @param array  $savedCards          list of user saved cards. Must contain id, shortCode and vendor parameters
+     * @param array  $savedCards          list of user saved cards. Must contain id (or cardId), shortCode and vendor parameters
+     * @param bool   $loadJquery          set false if your page already loads jQuery (>= 3.5.0) and the form must not
+     *                                    replace the page's window.jQuery with the copy bundled in the SDK
      *
      * @return string
      */
@@ -82,7 +106,8 @@ class PaymentForms
         $paymentRedirectPath = '',
         $cardSaveAllowed = true,
         $payerFields = true,
-        $savedCards = []
+        $savedCards = [],
+        $loadJquery = true
     ) {
         $data = [
             'rsa_key' => $RsaKey,
@@ -91,9 +116,27 @@ class PaymentForms
             'showPayerFields' => $payerFields,
             'userCards' => $savedCards,
             'regulation_url' => static::TPAY_TERMS_OF_SERVICE_URL,
+            'load_jquery' => (bool) $loadJquery,
         ];
-        $data['new_card_form'] = Util::parseTemplate('gate', $data);
+        $data['new_card_form'] = $this->render('gate', $data);
 
-        return Util::parseTemplate('savedCardForm', $data);
+        return $this->render('savedCardForm', $data);
+    }
+
+    /**
+     * @param string $template
+     *
+     * @return string
+     */
+    private function render($template, array $data)
+    {
+        $current = Lang::$currentLanguage;
+        Lang::$currentLanguage = $this->language;
+
+        try {
+            return Util::parseTemplate($template, $data, $this->libraryPath, $this->templateDirectory);
+        } finally {
+            Lang::$currentLanguage = $current;
+        }
     }
 }

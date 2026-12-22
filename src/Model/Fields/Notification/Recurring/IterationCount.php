@@ -5,7 +5,7 @@ namespace Tpay\OpenApi\Model\Fields\Notification\Recurring;
 use Tpay\OpenApi\Model\Fields\Field;
 
 /**
- * @method getValue(): string
+ * @method string getValue()
  */
 class IterationCount extends Field
 {

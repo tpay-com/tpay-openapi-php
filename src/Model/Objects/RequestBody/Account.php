@@ -17,6 +17,7 @@ use Tpay\OpenApi\Model\Objects\Accounts\Person;
 use Tpay\OpenApi\Model\Objects\Accounts\PointOfSale;
 use Tpay\OpenApi\Model\Objects\Objects;
 
+/** @psalm-api */
 class Account extends Objects
 {
     const OBJECT_FIELDS = [

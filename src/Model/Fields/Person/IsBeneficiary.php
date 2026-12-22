@@ -5,7 +5,7 @@ namespace Tpay\OpenApi\Model\Fields\Person;
 use Tpay\OpenApi\Model\Fields\Field;
 
 /**
- * @method getValue(): bool
+ * @method bool getValue()
  */
 class IsBeneficiary extends Field
 {

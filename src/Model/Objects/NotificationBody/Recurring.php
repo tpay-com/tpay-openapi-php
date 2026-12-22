@@ -12,6 +12,7 @@ use Tpay\OpenApi\Model\Fields\Recurring\HiddenDescription;
 use Tpay\OpenApi\Model\Fields\Recurring\Id;
 use Tpay\OpenApi\Model\Objects\Objects;
 
+/** @psalm-api */
 class Recurring extends Objects
 {
     const OBJECT_FIELDS = [
@@ -59,5 +60,11 @@ class Recurring extends Objects
             $this->iterationAttemptCount,
             $this->status,
         ];
+    }
+
+    /** @return bool */
+    public function isTestNotification()
+    {
+        return 1 === preg_match('/^TR-[A-Z0-9]+-TST[0-9]+X$/', (string) $this->transactionId->getValue());
     }
 }

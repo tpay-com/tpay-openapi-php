@@ -11,6 +11,7 @@ use Tpay\OpenApi\Model\Fields\Account\OwnerAddress;
 use Tpay\OpenApi\Model\Fields\Account\OwnerName;
 use Tpay\OpenApi\Model\Objects\Objects;
 
+/** @psalm-api */
 class BankAccount extends Objects
 {
     const OBJECT_FIELDS = [

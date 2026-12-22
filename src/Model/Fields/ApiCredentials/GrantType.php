@@ -5,7 +5,9 @@ namespace Tpay\OpenApi\Model\Fields\ApiCredentials;
 use Tpay\OpenApi\Model\Fields\Field;
 
 /**
- * @method getValue(): string
+ * @deprecated unused field class; OAuth2 authentication uses Tpay\OpenApi\Model\Objects\RequestBody\Auth
+ *
+ * @method string getValue()
  */
 class GrantType extends Field
 {

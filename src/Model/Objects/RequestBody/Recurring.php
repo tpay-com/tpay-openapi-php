@@ -11,6 +11,7 @@ use Tpay\OpenApi\Model\Objects\Recurring\Payer;
 use Tpay\OpenApi\Model\Objects\Recurring\PaymentInstrument;
 use Tpay\OpenApi\Model\Objects\Recurring\Schedule;
 
+/** @psalm-api */
 class Recurring extends Objects
 {
     const OBJECT_FIELDS = [

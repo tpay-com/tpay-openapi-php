@@ -14,6 +14,7 @@ use Tpay\OpenApi\Model\Objects\Transactions\CardPaymentData;
 use Tpay\OpenApi\Model\Objects\Transactions\Recursive;
 use Tpay\OpenApi\Model\Objects\Transactions\TokenPaymentData;
 
+/** @psalm-api */
 class Pay extends Objects
 {
     const OBJECT_FIELDS = [

@@ -19,11 +19,11 @@ class CertificateProviderMock implements CertificateProvider
      * @SuppressWarnings(PHPMD.UnusedFormalParameter)
      *
      * @param mixed $certificatePath
-     * @param mixed $rootCa
+     * @param mixed $productionMode
      *
      * @return X509
      */
-    public function provide($certificatePath, $rootCa)
+    public function provide(string $certificatePath, bool $productionMode)
     {
         if (null === $this->x509) {
             $x509 = new X509();

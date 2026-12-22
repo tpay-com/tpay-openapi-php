@@ -10,6 +10,7 @@ use Tpay\OpenApi\Model\Identifiers\AccountId;
 use Tpay\OpenApi\Model\Identifiers\PosId;
 use Tpay\OpenApi\Model\Objects\Objects;
 
+/** @psalm-api */
 class PointOfSale extends Objects
 {
     const OBJECT_FIELDS = [

@@ -1,9 +1,13 @@
 <?php
 
 use Tpay\OpenApi\Locale\Lang;
+use Tpay\OpenApi\Utilities\Util;
 
-const STATIC_FILES_URL = 'static_files_url';
-const CARD_SAVE_ALLOWED = 'card_save_allowed';
+/** All dynamic values are encoded for their output context (Util::escapeHtml(), Util::escapeJs(), Util::sanitizeUrl()). */
+// Kept for templates copied from older SDK versions; guarded because the template may be rendered more than once.
+defined('STATIC_FILES_URL') || define('STATIC_FILES_URL', 'static_files_url');
+defined('CARD_SAVE_ALLOWED') || define('CARD_SAVE_ALLOWED', 'card_save_allowed');
+$tpayStaticFilesUrl = Util::escapeHtml(Util::sanitizeUrl($data['static_files_url']));
 ?>
 
 <form method="post" id="card_payment_form" name="card_payment_form"
@@ -39,7 +43,7 @@ const CARD_SAVE_ALLOWED = 'card_save_allowed';
                             <div class="tpay-input-label"><?php Lang::lang('name_on_card') ?></div>
                             <input type="text"
                                    id="c_name"
-                                   placeholder="<?php Lang::lang('name_surname') ?>"
+                                   placeholder="<?php echo Util::escapeHtml(Lang::get('name_surname')) ?>"
                                    autocomplete="off"
                                    name="client_name"
                                    maxlength="64"
@@ -67,7 +71,7 @@ const CARD_SAVE_ALLOWED = 'card_save_allowed';
                         />
                     </div>
                     <div class="tpay-cvv-input tpay-input-wrapper">
-                        <div class="tpay-input-label tpay-input-cvc" title="<?php Lang::lang('signature') ?>">CVC</div>
+                        <div class="tpay-input-label tpay-input-cvc" title="<?php echo Util::escapeHtml(Lang::get('signature')) ?>">CVC</div>
                         <input id="cvc"
                                maxlength="4"
                                type="tel"
@@ -99,12 +103,12 @@ const CARD_SAVE_ALLOWED = 'card_save_allowed';
             </div>
         </div>
     </div>
-    <?php if ($data[CARD_SAVE_ALLOWED]) { ?>
+    <?php if ($data['card_save_allowed']) { ?>
         <div class="tpay-amPmCheckbox">
             <input type="checkbox" id="card_save" name="card_save"/>
             <label for="card_save"
                    class="tpay-info-label"
-                   title="<?php Lang::lang('save_card_info') ?>"><?php Lang::lang('save_card') ?>
+                   title="<?php echo Util::escapeHtml(Lang::get('save_card_info')) ?>"><?php Lang::lang('save_card') ?>
             </label>
         </div>
     <?php } ?>
@@ -112,14 +116,16 @@ const CARD_SAVE_ALLOWED = 'card_save_allowed';
     <p id="info_msg_not_valid" style="display: none"><?php Lang::lang('not_valid_card') ?></p>
 </form>
 
-<script type="text/javascript" src="<?php echo $data[STATIC_FILES_URL] ?>View/JS/jquery.min.js"></script>
-<script type="text/javascript" src="<?php echo $data[STATIC_FILES_URL] ?>View/JS/jquery.formance.min.js"></script>
-<script type="text/javascript" src="<?php echo $data[STATIC_FILES_URL] ?>View/JS/jsencrypt.min.js"></script>
-<script type="text/javascript" src="<?php echo $data[STATIC_FILES_URL] ?>View/JS/string_routines.js"></script>
-<script type="text/javascript" src="<?php echo $data[STATIC_FILES_URL] ?>View/JS/jquery.payment.js"></script>
-<script type="text/javascript" src="<?php echo $data[STATIC_FILES_URL] ?>View/JS/cardPayment.js"></script>
+<?php if (!isset($data['load_jquery']) || $data['load_jquery']) { ?>
+<script type="text/javascript" src="<?php echo $tpayStaticFilesUrl ?>View/JS/jquery.min.js"></script>
+<?php } ?>
+<script type="text/javascript" src="<?php echo $tpayStaticFilesUrl ?>View/JS/jquery.formance.min.js"></script>
+<script type="text/javascript" src="<?php echo $tpayStaticFilesUrl ?>View/JS/jsencrypt.min.js"></script>
+<script type="text/javascript" src="<?php echo $tpayStaticFilesUrl ?>View/JS/string_routines.js"></script>
+<script type="text/javascript" src="<?php echo $tpayStaticFilesUrl ?>View/JS/jquery.payment.js"></script>
+<script type="text/javascript" src="<?php echo $tpayStaticFilesUrl ?>View/JS/cardPayment.js"></script>
 <script type="text/javascript">
     $(document).ready(function () {
-        new CardPayment('<?php echo $data['payment_redirect_path'] ?>', "<?php echo $data['rsa_key'] ?>");
+        new CardPayment(<?php echo Util::escapeJs(Util::sanitizeUrl($data['payment_redirect_path'])) ?>, <?php echo Util::escapeJs($data['rsa_key']) ?>);
     });
 </script>

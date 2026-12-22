@@ -8,14 +8,22 @@ use Tpay\OpenApi\Utilities\TpayException;
 class RequestParserMock extends RequestParser
 {
     private $contentType;
-    private $data;
     private $payload;
     private $signature;
 
+    /**
+     * The notification data is parsed by the real RequestParser::getParsedContent() from $payload (the signed
+     * bytes), exactly like in production. $data is kept for readability of the test cases only: it is never
+     * returned as the parsed content.
+     *
+     * @param string      $contentType
+     * @param null|array  $data
+     * @param string      $payload
+     * @param null|string $signature
+     */
     public function __construct($contentType, $data, $payload, $signature)
     {
         $this->contentType = $contentType;
-        $this->data = $data;
         $this->payload = $payload;
         $this->signature = $signature;
     }
@@ -26,24 +34,10 @@ class RequestParserMock extends RequestParser
         return $this->contentType;
     }
 
-    /**
-     * @throws TpayException
-     *
-     * @return array
-     */
-    public function getParsedContent()
-    {
-        if (null === $this->data) {
-            throw new TpayException('Invalid JSON body. Json Error: '.json_last_error_msg().' Body: '.json_encode($this->data));
-        }
-
-        return $this->data;
-    }
-
     /** @return string */
     public function getPayload()
     {
-        return $this->payload;
+        return $this->getRawBody();
     }
 
     /**
@@ -58,5 +52,11 @@ class RequestParserMock extends RequestParser
         }
 
         return $this->signature;
+    }
+
+    /** @return string */
+    protected function getRawBody()
+    {
+        return (string) $this->payload;
     }
 }

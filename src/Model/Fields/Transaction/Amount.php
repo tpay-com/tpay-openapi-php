@@ -5,7 +5,7 @@ namespace Tpay\OpenApi\Model\Fields\Transaction;
 use Tpay\OpenApi\Model\Fields\Field;
 
 /**
- * @method getValue(): float|int
+ * @method float|int getValue()
  */
 class Amount extends Field
 {

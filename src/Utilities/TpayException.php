@@ -3,27 +3,12 @@
 namespace Tpay\OpenApi\Utilities;
 
 use Exception;
-use Psr\Log\LogLevel;
+use Tpay\OpenApi\Exception\TpayThrowable;
 
-class TpayException extends Exception
+/** @psalm-api */
+class TpayException extends Exception implements TpayThrowable
 {
-    /**
-     * @param string $message
-     * @param int    $code
-     */
-    public function __construct($message, $code = 0)
-    {
-        $message = sprintf('%s in file %s line: %s', $message, basename($this->getFile()), $this->getLine());
-        Logger::log(
-            'TpayException',
-            sprintf('%s %s%s%s', $message, PHP_EOL, PHP_EOL, $this->getTraceAsString()),
-            LogLevel::ERROR
-        );
-        $this->message = sprintf('%s : %s', $code, $message);
-
-        parent::__construct($message, $code);
-    }
-
+    /** @deprecated Kept for backward compatibility; CurlClient throws Tpay\OpenApi\Http\NetworkException when ext-curl is unavailable. */
     public static function curlNotAvailable()
     {
         return new self('Curl not available');

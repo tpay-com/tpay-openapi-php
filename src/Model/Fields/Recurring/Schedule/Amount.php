@@ -5,7 +5,7 @@ namespace Tpay\OpenApi\Model\Fields\Recurring\Schedule;
 use Tpay\OpenApi\Model\Fields\Field;
 
 /**
- * @method getValue(): float|int
+ * @method float|int getValue()
  */
 class Amount extends Field
 {

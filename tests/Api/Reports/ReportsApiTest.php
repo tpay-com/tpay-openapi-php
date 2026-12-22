@@ -6,13 +6,21 @@ use PHPUnit\Framework\TestCase;
 use Tpay\OpenApi\Api\Reports\ReportsApi;
 use Tpay\OpenApi\Model\Fields\Token\AccessToken;
 use Tpay\OpenApi\Model\Objects\Authorization\Token;
-use Tpay\Tests\OpenApi\Mock\CurlMock;
+use Tpay\Tests\OpenApi\Mock\HttpClientStub;
 
 /**
  * @covers \Tpay\OpenApi\Api\Reports\ReportsApi
  */
 class ReportsApiTest extends TestCase
 {
+    /** @var HttpClientStub */
+    private $http;
+
+    protected function setUp(): void
+    {
+        $this->http = HttpClientStub::queue();
+    }
+
     public function testGetReports()
     {
         $accessToken = $this->createMock(AccessToken::class);
@@ -20,9 +28,9 @@ class ReportsApiTest extends TestCase
         $token = $this->createMock(Token::class);
         $token->access_token = $accessToken;
 
-        $reportsApi = new ReportsApi($token, false);
+        $reportsApi = new ReportsApi($token, false, $this->http->transport());
 
-        CurlMock::setConsecutiveReturnedTransfers('"ok"');
+        $this->http->respondWith('"ok"');
 
         $result = $reportsApi->getReports();
 
@@ -36,9 +44,9 @@ class ReportsApiTest extends TestCase
         $token = $this->createMock(Token::class);
         $token->access_token = $accessToken;
 
-        $reportsApi = new ReportsApi($token, false);
+        $reportsApi = new ReportsApi($token, false, $this->http->transport());
 
-        CurlMock::setConsecutiveReturnedTransfers('"ok"', '');
+        $this->http->respondWith('"ok"', '');
 
         $handle = $reportsApi->getReportFile('ReportId', 'FileId');
 

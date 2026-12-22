@@ -4,6 +4,7 @@ namespace Tpay\OpenApi\Locale;
 
 use Tpay\OpenApi\Utilities\TpayException;
 
+/** @psalm-api */
 class Keys
 {
     /** @var array<string, array<string, string>> */
@@ -78,7 +79,7 @@ class Keys
             }
         }
         foreach (static::$translations as $key => $value) {
-            foreach ($value as $item => $item2) {
+            foreach (array_keys($value) as $item) {
                 if (!in_array($item, $this->keys)) {
                     throw new TpayException('Translation for key '.$item.' exists in '.$key
                         .' translator but is not declared in keys array.');

@@ -11,6 +11,7 @@ use Tpay\OpenApi\Model\Fields\Boolean;
 use Tpay\OpenApi\Model\Objects\Objects;
 use Tpay\OpenApi\Model\Objects\Transactions\Alias\Autopayment;
 
+/** @psalm-api */
 class Alias extends Objects
 {
     const OBJECT_FIELDS = [

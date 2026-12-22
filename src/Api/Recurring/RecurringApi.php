@@ -3,11 +3,12 @@
 namespace Tpay\OpenApi\Api\Recurring;
 
 use Tpay\OpenApi\Api\ApiAction;
+use Tpay\OpenApi\Exception\UnexpectedValueException;
 use Tpay\OpenApi\Model\Fields\Recurring\PaymentInstrument\PaymentType;
 use Tpay\OpenApi\Model\Objects\RequestBody\Recurring;
 use Tpay\OpenApi\Model\Objects\RequestBody\UpdatePaymentInstrument;
-use UnexpectedValueException;
 
+/** @psalm-api */
 class RecurringApi extends ApiAction
 {
     private const PAYMENT_INSTRUMENT_FIELD = 'paymentInstrument';
@@ -24,7 +25,7 @@ class RecurringApi extends ApiAction
     /** @param string $recurringId */
     public function getRecurringById($recurringId)
     {
-        return $this->run(static::GET, sprintf('/recurring/%s', $recurringId));
+        return $this->run(static::GET, $this->buildPath('/recurring/%s', $recurringId));
     }
 
     /**
@@ -33,7 +34,7 @@ class RecurringApi extends ApiAction
      */
     public function getTransactionsByRecurringId($recurringId, $queryFields = [])
     {
-        $requestUrl = $this->addQueryFields(sprintf('/recurring/%s/transactions', $recurringId), $queryFields);
+        $requestUrl = $this->addQueryFields($this->buildPath('/recurring/%s/transactions', $recurringId), $queryFields);
 
         return $this->run(static::GET, $requestUrl);
     }
@@ -49,31 +50,36 @@ class RecurringApi extends ApiAction
     /** @param string $recurringId */
     public function cancelRecurring($recurringId)
     {
-        return $this->run(static::POST, sprintf('/recurring/%s/cancel', $recurringId));
+        return $this->run(static::POST, $this->buildPath('/recurring/%s/cancel', $recurringId));
     }
 
     /** @param string $recurringId */
     public function retryRecurring($recurringId)
     {
-        return $this->run(static::POST, sprintf('/recurring/%s/retry', $recurringId));
+        return $this->run(static::POST, $this->buildPath('/recurring/%s/retry', $recurringId));
     }
 
     /** @param string $recurringId */
     public function updatePaymentInstrument($fields, $recurringId)
     {
+        $this->validateProductionPaymentType($fields);
+
         return $this->run(
             static::POST,
-            sprintf('/recurring/%s/payment_instrument', $recurringId),
+            $this->buildPath('/recurring/%s/payment_instrument', $recurringId),
             $fields,
             new UpdatePaymentInstrument()
         );
     }
 
-    /** @param array $fields */
+    /** @param mixed $fields */
     private function validateProductionPaymentType($fields)
     {
         if (
             !$this->isProductionMode()
+            || !is_array($fields)
+            || !isset($fields[self::PAYMENT_INSTRUMENT_FIELD])
+            || !is_array($fields[self::PAYMENT_INSTRUMENT_FIELD])
             || !isset($fields[self::PAYMENT_INSTRUMENT_FIELD][self::PAYMENT_TYPE_FIELD])
             || PaymentType::TEST !== $fields[self::PAYMENT_INSTRUMENT_FIELD][self::PAYMENT_TYPE_FIELD]
         ) {

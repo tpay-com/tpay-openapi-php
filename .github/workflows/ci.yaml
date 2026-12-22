@@ -2,6 +2,10 @@ name: Tests
 
 on:
   push:
+  pull_request:
+
+permissions:
+  contents: read
 
 jobs:
   lint:
@@ -10,12 +14,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php-version: &php-versions ['7.1', '7.2', '7.3', '7.4', '8.0', '8.1', '8.2', '8.3']
+        php-version: &php-versions ['7.1', '7.2', '7.3', '7.4', '8.0', '8.1', '8.2', '8.3', '8.4', '8.5']
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
           php-version: ${{ matrix.php-version }}
           extensions: curl, dom, json, mbstring, tokenizer, xml, xmlwriter, fileinfo
@@ -35,14 +41,48 @@ jobs:
         php-version: *php-versions
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
           php-version: ${{ matrix.php-version }}
           extensions: curl, dom, json, mbstring, tokenizer, xml, xmlwriter, fileinfo
           coverage: none
 
       - uses: ./.github/actions/composer-install
+
+      - run: ./vendor/bin/phpunit
+
+  # Lowest versions allowed by composer.json (PHP 7.1) and Guzzle 7 as the default HTTP client.
+  phpunit-dependencies:
+    name: Unit test (PHP ${{ matrix.php-version }}, ${{ matrix.name }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: lowest dependencies
+            php-version: '7.1'
+          - name: Guzzle
+            php-version: '8.4'
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: ${{ matrix.php-version }}
+          extensions: curl, dom, json, mbstring, tokenizer, xml, xmlwriter, fileinfo
+          coverage: none
+
+      - if: matrix.name == 'lowest dependencies'
+        run: composer update --prefer-lowest --prefer-stable --no-progress --prefer-dist
+
+      - if: matrix.name == 'Guzzle'
+        run: composer require --dev --no-progress --prefer-dist 'guzzlehttp/guzzle:^7'
 
       - run: ./vendor/bin/phpunit

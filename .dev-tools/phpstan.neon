@@ -1,10 +1,15 @@
 parameters:
   bootstrapFiles:
     - ../vendor/autoload.php
-  level: 0
+  level: 5
   paths:
     - ../
   excludePaths:
     - ../examples/
     - ../vendor/
     - ../tests/
+  ignoreErrors:
+    # The phpseclib 2 branch of this class: static analysis runs with phpseclib 3, which has no phpseclib\Crypt\RSA.
+    -
+      message: '#phpseclib\\Crypt\\RSA#'
+      path: ../src/Utilities/phpseclib/File/X509.php

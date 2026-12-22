@@ -5,7 +5,7 @@ namespace Tpay\OpenApi\Model\Fields\BlikPaymentData\Autopayment;
 use Tpay\OpenApi\Model\Fields\Field;
 
 /**
- * @method getValue(): float
+ * @method float getValue()
  */
 class SingleLimitAmount extends Field
 {

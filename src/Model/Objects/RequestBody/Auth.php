@@ -7,6 +7,7 @@ use Tpay\OpenApi\Model\Fields\ApiCredentials\Scope;
 use Tpay\OpenApi\Model\Identifiers\ClientId;
 use Tpay\OpenApi\Model\Objects\Objects;
 
+/** @psalm-api */
 class Auth extends Objects
 {
     const OBJECT_FIELDS = [

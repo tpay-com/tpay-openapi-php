@@ -3,6 +3,7 @@
 namespace Tpay\OpenApi\Api\Transactions;
 
 use Tpay\OpenApi\Api\ApiAction;
+use Tpay\OpenApi\Exception\InvalidArgumentException;
 use Tpay\OpenApi\Model\Objects\RequestBody\InitApplePay;
 use Tpay\OpenApi\Model\Objects\RequestBody\Pay;
 use Tpay\OpenApi\Model\Objects\RequestBody\PayWithInstantRedirection;
@@ -10,8 +11,11 @@ use Tpay\OpenApi\Model\Objects\RequestBody\Refund;
 use Tpay\OpenApi\Model\Objects\RequestBody\Transaction;
 use Tpay\OpenApi\Model\Objects\RequestBody\TransactionWithInstantRedirection;
 
+/** @psalm-api */
 class TransactionsApi extends ApiAction
 {
+    private const MAX_LOGO_SIZE = 2097152;
+
     /** @param array $queryFields */
     public function getTransactions($queryFields = [])
     {
@@ -23,16 +27,29 @@ class TransactionsApi extends ApiAction
     /** @param string $transactionId */
     public function getTransactionById($transactionId)
     {
-        return $this->run(static::GET, sprintf('/transactions/%s', basename($transactionId)));
+        return $this->run(static::GET, $this->buildPath('/transactions/%s', $transactionId));
     }
 
     public function getTransactionQR($transactionId, $size = 'M', $logoPath = null, $desiredType = 'image/png')
     {
         $image = null;
         $imageType = null;
-        if (null !== $logoPath && file_exists($logoPath) && is_readable($logoPath)) {
-            $image = base64_encode(file_get_contents($logoPath));
-            $imageType = mime_content_type($logoPath);
+        if (null !== $logoPath) {
+            if (!is_string($logoPath) || '' === $logoPath || false !== strpos($logoPath, "\0") || false !== strpos($logoPath, '://')) {
+                throw new InvalidArgumentException('Logo path must be a local file path without stream wrappers');
+            }
+            if (is_file($logoPath) && is_readable($logoPath)) {
+                $fileSize = @filesize($logoPath);
+                if (false === $fileSize || $fileSize < 1 || $fileSize > self::MAX_LOGO_SIZE) {
+                    throw new InvalidArgumentException('Logo file size is invalid or exceeds limit');
+                }
+                $rawLogo = @file_get_contents($logoPath, false, null, 0, self::MAX_LOGO_SIZE + 1);
+                if (false === $rawLogo || '' === $rawLogo || strlen($rawLogo) > self::MAX_LOGO_SIZE) {
+                    throw new InvalidArgumentException('Unable to read logo file');
+                }
+                $image = base64_encode($rawLogo);
+                $imageType = mime_content_type($logoPath);
+            }
         }
 
         $fields = [
@@ -44,7 +61,7 @@ class TransactionsApi extends ApiAction
 
         return $this
             ->sendRequest(
-                sprintf('/transactions/%s/qr', basename($transactionId)),
+                $this->buildPath('/transactions/%s/qr', $transactionId),
                 static::POST,
                 $fields
             )
@@ -57,7 +74,7 @@ class TransactionsApi extends ApiAction
      */
     public function getRefundsByTransactionId($transactionId, $queryFields = [])
     {
-        $requestUrl = $this->addQueryFields(sprintf('/transactions/%s/refunds', basename($transactionId)), $queryFields);
+        $requestUrl = $this->addQueryFields($this->buildPath('/transactions/%s/refunds', $transactionId), $queryFields);
 
         return $this->run(static::GET, $requestUrl);
     }
@@ -96,7 +113,7 @@ class TransactionsApi extends ApiAction
      */
     public function createPaymentByTransactionId($fields, $transactionId)
     {
-        return $this->run(static::POST, sprintf('/transactions/%s/pay', basename($transactionId)), $fields, new Pay());
+        return $this->run(static::POST, $this->buildPath('/transactions/%s/pay', $transactionId), $fields, new Pay());
     }
 
     /**
@@ -107,7 +124,7 @@ class TransactionsApi extends ApiAction
     {
         return $this->run(
             static::POST,
-            sprintf('/transactions/%s/pay', basename($transactionId)),
+            $this->buildPath('/transactions/%s/pay', $transactionId),
             $fields,
             new PayWithInstantRedirection()
         );
@@ -119,13 +136,13 @@ class TransactionsApi extends ApiAction
      */
     public function createRefundByTransactionId($fields, $transactionId)
     {
-        return $this->run(static::POST, sprintf('/transactions/%s/refunds', basename($transactionId)), $fields, new Refund());
+        return $this->run(static::POST, $this->buildPath('/transactions/%s/refunds', $transactionId), $fields, new Refund());
     }
 
     /** @param string $transactionId */
     public function cancelTransaction($transactionId)
     {
-        return $this->run(static::POST, sprintf('/transactions/%s/cancel', basename($transactionId)));
+        return $this->run(static::POST, $this->buildPath('/transactions/%s/cancel', $transactionId));
     }
 
     /** @param array $fields */

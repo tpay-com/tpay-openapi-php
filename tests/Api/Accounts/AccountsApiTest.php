@@ -1,21 +1,29 @@
 <?php
 
-namespace Api\Accounts;
+namespace Tpay\Tests\OpenApi\Api\Accounts;
 
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 use Tpay\OpenApi\Api\Accounts\AccountsApi;
 use Tpay\OpenApi\Model\Fields\Token\AccessToken;
 use Tpay\OpenApi\Model\Objects\Authorization\Token;
-use Tpay\Tests\OpenApi\Mock\CurlMock;
+use Tpay\Tests\OpenApi\Mock\HttpClientStub;
 use UnexpectedValueException;
 
 class AccountsApiTest extends TestCase
 {
+    /** @var HttpClientStub */
+    private $http;
+
+    protected function setUp(): void
+    {
+        $this->http = HttpClientStub::queue();
+    }
+
     /** @dataProvider validMerchantData */
     public function testCreatingValidMerchant(array $merchantData)
     {
-        $transactionsApi = $this->createAccountsApiWithCurlMock('ok');
+        $transactionsApi = $this->createAccountsApiWithHttpClientStub('ok');
 
         $result = $transactionsApi->createMerchant($merchantData);
 
@@ -25,7 +33,7 @@ class AccountsApiTest extends TestCase
     /** @dataProvider invalidMerchantData */
     public function testCreatingInvalidMerchant(array $merchantData, $exception, $exceptionMessage)
     {
-        $transactionsApi = $this->createAccountsApiWithCurlMock('error');
+        $transactionsApi = $this->createAccountsApiWithHttpClientStub('error');
 
         $this->expectException($exception);
         $this->expectExceptionMessage($exceptionMessage);
@@ -585,16 +593,16 @@ class AccountsApiTest extends TestCase
         ];
     }
 
-    private function createAccountsApiWithCurlMock($response)
+    private function createAccountsApiWithHttpClientStub($response)
     {
         $accessToken = $this->createMock(AccessToken::class);
 
         $token = $this->createMock(Token::class);
         $token->access_token = $accessToken;
 
-        $transactionsApi = new AccountsApi($token, false);
+        $transactionsApi = new AccountsApi($token, false, $this->http->transport());
 
-        CurlMock::setConsecutiveReturnedTransfers(json_encode($response));
+        $this->http->respondWith(json_encode($response));
 
         return $transactionsApi;
     }

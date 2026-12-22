@@ -9,6 +9,7 @@ use Tpay\OpenApi\Model\Fields\Recurring\PaymentInstrument\BlikModel;
 use Tpay\OpenApi\Model\Fields\Recurring\PaymentInstrument\RecommendedAuthLevel;
 use Tpay\OpenApi\Model\Objects\Objects;
 
+/** @psalm-api */
 class BlikPaymentDetails extends Objects
 {
     const OBJECT_FIELDS = [

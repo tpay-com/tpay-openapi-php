@@ -6,6 +6,7 @@ use Tpay\OpenApi\Model\Fields\PointOfSaleSettings\ConfirmationCode;
 use Tpay\OpenApi\Model\Fields\PointOfSaleSettings\IsTestMode;
 use Tpay\OpenApi\Model\Objects\Objects;
 
+/** @psalm-api */
 class PointOfSaleSettings extends Objects
 {
     const OBJECT_FIELDS = [

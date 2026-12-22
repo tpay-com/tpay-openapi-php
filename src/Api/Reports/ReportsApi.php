@@ -4,6 +4,7 @@ namespace Tpay\OpenApi\Api\Reports;
 
 use Tpay\OpenApi\Api\ApiAction;
 
+/** @psalm-api */
 class ReportsApi extends ApiAction
 {
     const SORT_ASC = 'ASC';
@@ -22,6 +23,6 @@ class ReportsApi extends ApiAction
 
     public function getReportFile($reportId, $fileId)
     {
-        return $this->download(static::GET, sprintf('/reports/%s/files/%s', basename($reportId), basename($fileId)));
+        return $this->download(static::GET, $this->buildPath('/reports/%s/files/%s', $reportId, $fileId));
     }
 }

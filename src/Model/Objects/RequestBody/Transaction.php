@@ -12,6 +12,7 @@ use Tpay\OpenApi\Model\Objects\Transactions\Callbacks;
 use Tpay\OpenApi\Model\Objects\Transactions\Collect;
 use Tpay\OpenApi\Model\Objects\Transactions\Payer;
 
+/** @psalm-api */
 class Transaction extends Objects
 {
     const OBJECT_FIELDS = [

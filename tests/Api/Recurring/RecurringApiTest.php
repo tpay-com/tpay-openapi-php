@@ -7,7 +7,7 @@ use PHPUnit\Framework\TestCase;
 use Tpay\OpenApi\Api\Recurring\RecurringApi;
 use Tpay\OpenApi\Model\Fields\Token\AccessToken;
 use Tpay\OpenApi\Model\Objects\Authorization\Token;
-use Tpay\Tests\OpenApi\Mock\CurlMock;
+use Tpay\Tests\OpenApi\Mock\HttpClientStub;
 use UnexpectedValueException;
 
 /**
@@ -15,9 +15,17 @@ use UnexpectedValueException;
  */
 class RecurringApiTest extends TestCase
 {
+    /** @var HttpClientStub */
+    private $http;
+
+    protected function setUp(): void
+    {
+        $this->http = HttpClientStub::queue();
+    }
+
     public function testUpdatePaymentInstrumentWithCardTokenDoesNotAllowBlik()
     {
-        CurlMock::expectNoCurlExecCall();
+        $this->http->respondWith();
 
         $this->expectException(UnexpectedValueException::class);
         $this->expectExceptionMessage('Field "blik" is not allowed with paymentType "card_token"');
@@ -35,7 +43,7 @@ class RecurringApiTest extends TestCase
 
     public function testUpdatePaymentInstrumentWithBlikPayidRequiresBlik()
     {
-        CurlMock::expectNoCurlExecCall();
+        $this->http->respondWith();
 
         $this->expectException(UnexpectedValueException::class);
         $this->expectExceptionMessage('Field "blik" is required when paymentType is "blik_payid"');
@@ -50,7 +58,7 @@ class RecurringApiTest extends TestCase
 
     public function testUpdatePaymentInstrumentWithBlikPayidAllowsBlik()
     {
-        CurlMock::setConsecutiveReturnedTransfers('"ok"');
+        $this->http->respondWith('"ok"');
 
         $result = $this->createRecurringApi(false)->updatePaymentInstrument([
             'paymentInstrument' => [
@@ -67,7 +75,7 @@ class RecurringApiTest extends TestCase
 
     public function testCreateRecurringInProductionModeDoesNotAllowTestPaymentType()
     {
-        CurlMock::expectNoCurlExecCall();
+        $this->http->respondWith();
 
         $this->expectException(UnexpectedValueException::class);
         $this->expectExceptionMessage('paymentType "test" is not allowed in production mode');
@@ -80,23 +88,24 @@ class RecurringApiTest extends TestCase
         ]);
     }
 
-    public function testUpdatePaymentInstrumentInProductionModeAllowsTestPaymentType()
+    public function testUpdatePaymentInstrumentInProductionModeDoesNotAllowTestPaymentType()
     {
-        CurlMock::setConsecutiveReturnedTransfers('"ok"');
+        $this->http->respondWith();
 
-        $result = $this->createRecurringApi(true)->updatePaymentInstrument([
+        $this->expectException(UnexpectedValueException::class);
+        $this->expectExceptionMessage('paymentType "test" is not allowed in production mode');
+
+        $this->createRecurringApi(true)->updatePaymentInstrument([
             'paymentInstrument' => [
                 'paymentType' => 'test',
                 'value' => 'test-value',
             ],
         ], 'recurring-id');
-
-        self::assertSame('ok', $result);
     }
 
     public function testCreateRecurringAcceptsAnchorDayInSchedule()
     {
-        CurlMock::setConsecutiveReturnedTransfers('"ok"');
+        $this->http->respondWith('"ok"');
 
         $result = $this->createRecurringApi(false)->createRecurring($this->recurringFields(28));
 
@@ -105,7 +114,7 @@ class RecurringApiTest extends TestCase
 
     public function testCreateRecurringAcceptsNullAnchorDayInSchedule()
     {
-        CurlMock::setConsecutiveReturnedTransfers('"ok"');
+        $this->http->respondWith('"ok"');
 
         $result = $this->createRecurringApi(false)->createRecurring($this->recurringFields(null));
 
@@ -114,7 +123,7 @@ class RecurringApiTest extends TestCase
 
     public function testCreateRecurringDoesNotAllowAnchorDayOutOfRange()
     {
-        CurlMock::expectNoCurlExecCall();
+        $this->http->respondWith();
 
         $this->expectException(InvalidArgumentException::class);
 
@@ -154,6 +163,6 @@ class RecurringApiTest extends TestCase
         $token = $this->createMock(Token::class);
         $token->access_token = $accessToken;
 
-        return new RecurringApi($token, $productionMode);
+        return new RecurringApi($token, $productionMode, $this->http->transport());
     }
 }

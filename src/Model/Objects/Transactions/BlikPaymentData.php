@@ -7,6 +7,7 @@ use Tpay\OpenApi\Model\Fields\BlikPaymentData\Type;
 use Tpay\OpenApi\Model\Fields\Boolean;
 use Tpay\OpenApi\Model\Objects\Objects;
 
+/** @psalm-api */
 class BlikPaymentData extends Objects
 {
     const OBJECT_FIELDS = [

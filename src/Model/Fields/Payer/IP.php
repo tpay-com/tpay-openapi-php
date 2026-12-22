@@ -6,7 +6,7 @@ use Tpay\OpenApi\Model\Fields\Field;
 use Tpay\OpenApi\Model\Fields\FieldValidationResult;
 
 /**
- * @method getValue(): string
+ * @method string getValue()
  */
 class IP extends Field
 {

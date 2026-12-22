@@ -2,6 +2,7 @@
 
 namespace Tpay\OpenApi\Dictionary;
 
+/** @psalm-api */
 class NotificationsIP
 {
     const SECURE_IPS = [

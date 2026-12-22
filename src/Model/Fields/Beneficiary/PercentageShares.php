@@ -5,7 +5,9 @@ namespace Tpay\OpenApi\Model\Fields\Beneficiary;
 use Tpay\OpenApi\Model\Fields\Field;
 
 /**
- * @method getValue(): float|int
+ * @method float|int getValue()
+ *
+ * @psalm-api
  */
 class PercentageShares extends Field
 {

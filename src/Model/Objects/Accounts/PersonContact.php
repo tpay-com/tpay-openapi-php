@@ -6,6 +6,7 @@ use Tpay\OpenApi\Model\Fields\PersonContact\Contact;
 use Tpay\OpenApi\Model\Fields\PersonContact\Type;
 use Tpay\OpenApi\Model\Objects\Objects;
 
+/** @psalm-api */
 class PersonContact extends Objects
 {
     const OBJECT_FIELDS = [

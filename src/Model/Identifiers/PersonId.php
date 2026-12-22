@@ -4,6 +4,7 @@ namespace Tpay\OpenApi\Model\Identifiers;
 
 use Tpay\OpenApi\Model\Fields\Field;
 
+/** @psalm-api */
 class PersonId extends Field
 {
     protected $name = __CLASS__;

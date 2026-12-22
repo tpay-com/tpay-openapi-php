@@ -3,6 +3,7 @@
 namespace Tpay\Example\TransactionsApi;
 
 use Doctrine\Common\Cache\FilesystemCache;
+use Psr\Log\LogLevel;
 use PSX\Cache\SimpleCache;
 use Tpay\Example\ExamplesConfig;
 use Tpay\OpenApi\Api\TpayApi;
@@ -20,7 +21,7 @@ final class CardGateExtended extends ExamplesConfig
     public function __construct()
     {
         parent::__construct();
-        $cache = new Cache(null, new SimpleCache(new FilesystemCache(__DIR__.'/cache/')));
+        $cache = Cache::fromPsr16(new SimpleCache(new FilesystemCache(__DIR__.'/cache/')));
         $this->TpayApi = new TpayApi($cache, self::MERCHANT_CLIENT_ID, self::MERCHANT_CLIENT_SECRET, true, 'read');
     }
 
@@ -68,6 +69,15 @@ final class CardGateExtended extends ExamplesConfig
 
     private function saveUserCardDetails($cardVendor, $cardShortCode)
     {
+        // card_vendor and card_short_code come from the browser form: validate before storing.
+        if (
+            !is_string($cardVendor)
+            || !in_array($cardVendor, ['visa', 'mastercard', 'maestro'], true)
+            || !is_string($cardShortCode)
+            || 1 !== preg_match('/^\d{4}$/', $cardShortCode)
+        ) {
+            return;
+        }
         // Code saving the user card vendor name and short code for later use
     }
 
@@ -131,7 +141,7 @@ final class CardGateExtended extends ExamplesConfig
         $transaction = $this->getNewCardTransaction();
         $exampleCurrentUserId = $this->getCurrentUserId();
         if (!is_numeric($savedCardId)) {
-            Logger::log('Invalid saved cardId', 'CardId: '.$savedCardId);
+            Logger::log(LogLevel::WARNING, 'Invalid saved cardId', ['cardId' => $savedCardId]);
 
             return header('Location: '.$transaction['transactionPaymentUrl']);
         }
@@ -147,8 +157,9 @@ final class CardGateExtended extends ExamplesConfig
         }
         if (false === $isValid) {
             Logger::log(
-                'Unauthorized payment try',
-                sprintf('User %s has tried to pay by not owned cardId: %s', $exampleCurrentUserId, $requestedCardId)
+                LogLevel::WARNING,
+                'Unauthorized payment try: the user has tried to pay by not owned card',
+                ['userId' => $exampleCurrentUserId, 'cardId' => $requestedCardId]
             );
 
             // Reject current payment try and redirect user to tpay payment panel new card form

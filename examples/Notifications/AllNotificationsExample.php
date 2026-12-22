@@ -5,6 +5,7 @@ namespace Tpay\Example\Notifications;
 use Doctrine\Common\Cache\FilesystemCache;
 use PSX\Cache\SimpleCache;
 use Tpay\Example\ExamplesConfig;
+use Tpay\OpenApi\Exception\TpayThrowable;
 use Tpay\OpenApi\Model\Objects\NotificationBody\BasicPayment;
 use Tpay\OpenApi\Model\Objects\NotificationBody\BlikAliasExpired;
 use Tpay\OpenApi\Model\Objects\NotificationBody\BlikAliasRegister;
@@ -17,8 +18,22 @@ use Tpay\OpenApi\Model\Objects\NotificationBody\TokenUpdate;
 use Tpay\OpenApi\Model\Objects\Objects;
 use Tpay\OpenApi\Utilities\Cache;
 use Tpay\OpenApi\Utilities\CacheCertificateProvider;
-use Tpay\OpenApi\Utilities\TpayException;
 use Tpay\OpenApi\Webhook\JWSVerifiedPaymentNotification;
+use Tpay\OpenApi\Webhook\NotificationOwnershipVerifierInterface;
+
+/**
+ * Tokenization, TokenUpdate, MarketplaceTransaction and Recurring notifications carry no merchant id:
+ * the SDK accepts them only when a verifier confirms that they belong to your account.
+ */
+final class ExampleOwnershipVerifier implements NotificationOwnershipVerifierInterface
+{
+    public function verify(Objects $notification, $merchantId)
+    {
+        // Check the resource with your own credentials (e.g. getRecurringById(), getTransactionById())
+        // or accept only tokens you have initiated; return true only after a successful check.
+        return false;
+    }
+}
 
 final class AllNotificationsExample extends ExamplesConfig
 {
@@ -31,9 +46,16 @@ final class AllNotificationsExample extends ExamplesConfig
     {
         // if isProd == false -> use sandbox credentials.
         $isProd = true;
-        $cache = new Cache(null, new SimpleCache(new FilesystemCache(__DIR__.'/cache/')));
+        $cache = Cache::fromPsr16(new SimpleCache(new FilesystemCache(__DIR__.'/cache/')));
         $provider = new CacheCertificateProvider($cache);
-        $NotificationWebhook = new JWSVerifiedPaymentNotification($provider, self::MERCHANT_CONFIRMATION_CODE, $isProd);
+        $NotificationWebhook = new JWSVerifiedPaymentNotification(
+            $provider,
+            self::MERCHANT_CONFIRMATION_CODE,
+            $isProd,
+            null,
+            self::MERCHANT_ID,
+            new ExampleOwnershipVerifier()
+        );
 
         return $NotificationWebhook->getNotification();
     }
@@ -148,7 +170,7 @@ try {
     // Ignore and silence other notification types if not expected
     http_response_code(404);
     exit('FALSE');
-} catch (TpayException $exception) {
-    // handle your exception here
+} catch (TpayThrowable $exception) {
+    // handle your exception here (every exception of the library implements TpayThrowable)
     exit('FALSE');
 }

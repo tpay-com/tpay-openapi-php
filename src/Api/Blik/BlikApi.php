@@ -6,6 +6,7 @@ use Tpay\OpenApi\Api\ApiAction;
 use Tpay\OpenApi\Model\Objects\RequestBody\CreateAlias;
 use Tpay\OpenApi\Model\Objects\RequestBody\DeleteAlias;
 
+/** @psalm-api */
 class BlikApi extends ApiAction
 {
     /** @param array $fields */
@@ -21,7 +22,7 @@ class BlikApi extends ApiAction
     public function getAlias($aliasValue, $aliasType)
     {
         $requestUrl = $this->addQueryFields(
-            sprintf('/blik/alias/%s', $aliasValue),
+            $this->buildPath('/blik/alias/%s', $aliasValue),
             ['aliasType' => $aliasType]
         );
 
@@ -34,6 +35,6 @@ class BlikApi extends ApiAction
      */
     public function deleteAlias($aliasValue, $fields)
     {
-        return $this->run(static::DELETE, sprintf('/blik/alias/%s', $aliasValue), $fields, new DeleteAlias());
+        return $this->run(static::DELETE, $this->buildPath('/blik/alias/%s', $aliasValue), $fields, new DeleteAlias());
     }
 }

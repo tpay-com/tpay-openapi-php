@@ -12,6 +12,7 @@ use Tpay\OpenApi\Model\Fields\Payer\TaxId;
 use Tpay\OpenApi\Model\Fields\Person\Email;
 use Tpay\OpenApi\Model\Objects\Objects;
 
+/** @psalm-api */
 class Payer extends Objects
 {
     const OBJECT_FIELDS = [

@@ -27,7 +27,7 @@ final class BankSelectionForm extends ExamplesConfig
 
     protected function getBanksList($onlineOnly = false)
     {
-        $cache = new Cache(null, new SimpleCache(new FilesystemCache(__DIR__.'/cache/')));
+        $cache = Cache::fromPsr16(new SimpleCache(new FilesystemCache(__DIR__.'/cache/')));
         $TpayApi = new TpayApi($cache, self::MERCHANT_CLIENT_ID, self::MERCHANT_CLIENT_SECRET, true, 'read');
         $result = $TpayApi->transactions()->getBankGroups($onlineOnly);
         if (!isset($result['result']) || 'success' !== $result['result']) {

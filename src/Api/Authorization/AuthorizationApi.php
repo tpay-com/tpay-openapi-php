@@ -5,6 +5,7 @@ namespace Tpay\OpenApi\Api\Authorization;
 use Tpay\OpenApi\Api\ApiAction;
 use Tpay\OpenApi\Model\Objects\RequestBody\Auth;
 
+/** @psalm-api */
 class AuthorizationApi extends ApiAction
 {
     /** @param array $fields */

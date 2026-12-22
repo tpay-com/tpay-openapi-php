@@ -5,7 +5,7 @@ namespace Tpay\OpenApi\Model\Fields\BlikPaymentData\Autopayment;
 use Tpay\OpenApi\Model\Fields\Field;
 
 /**
- * @method getValue(): string
+ * @method string getValue()
  */
 class Date extends Field
 {
