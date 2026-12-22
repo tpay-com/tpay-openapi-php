@@ -88,18 +88,19 @@ class RecurringApiTest extends TestCase
         ]);
     }
 
-    public function testUpdatePaymentInstrumentInProductionModeAllowsTestPaymentType()
+    public function testUpdatePaymentInstrumentInProductionModeDoesNotAllowTestPaymentType()
     {
-        $this->http->respondWith('"ok"');
+        $this->http->respondWith();
 
-        $result = $this->createRecurringApi(true)->updatePaymentInstrument([
+        $this->expectException(UnexpectedValueException::class);
+        $this->expectExceptionMessage('paymentType "test" is not allowed in production mode');
+
+        $this->createRecurringApi(true)->updatePaymentInstrument([
             'paymentInstrument' => [
                 'paymentType' => 'test',
                 'value' => 'test-value',
             ],
         ], 'recurring-id');
-
-        self::assertSame('ok', $result);
     }
 
     public function testCreateRecurringAcceptsAnchorDayInSchedule()

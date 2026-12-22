@@ -6,7 +6,7 @@ use Tpay\OpenApi\Model\Fields\ApiCredentials\GrantType;
 use Tpay\OpenApi\Model\Objects\Objects;
 
 /**
- * @deprecated Unused request model; OAuth2 authentication uses Tpay\OpenApi\Model\Objects\RequestBody\Auth
+ * @deprecated unused request model; OAuth2 authentication uses Tpay\OpenApi\Model\Objects\RequestBody\Auth
  *
  * @psalm-api
  */

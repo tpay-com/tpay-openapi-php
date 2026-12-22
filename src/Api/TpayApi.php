@@ -250,7 +250,9 @@ class TpayApi
         $fields = $this->getAuthFields();
         $cacheKey = $this->getTokenCacheKey($fields);
 
-        if (!$forceRefresh && $this->isValid($this->token)) {
+        if ($forceRefresh) {
+            $this->token = null;
+        } elseif ($this->isValid($this->token)) {
             return;
         }
         $this->usingCustomToken = false;
@@ -280,27 +282,22 @@ class TpayApi
         $this->cacheToken($cacheKey, $this->token);
     }
 
-    /**
-     * Drops the cached token rejected with HTTP 401 and requests a new one, once.
-     *
-     * @return null|Token
-     */
-    private function refreshTokenAfterUnauthorized()
+    /** Drops the cached token rejected with HTTP 401 and requests a new one, once. */
+    private function refreshTokenAfterUnauthorized(): ?Token
     {
         if ($this->usingCustomToken) {
-            return;
+            return null;
         }
         try {
             $this->cache->delete($this->getTokenCacheKey($this->getAuthFields()));
         } catch (Throwable $exception) {
             Logger::log(LogLevel::WARNING, 'Unable to delete invalid Tpay token from cache: '.get_class($exception));
         }
-        $this->token = null;
 
         try {
             $this->authorize(true);
         } catch (TpayThrowable $exception) {
-            return;
+            return null;
         }
 
         foreach ($this->apis as $api) {
