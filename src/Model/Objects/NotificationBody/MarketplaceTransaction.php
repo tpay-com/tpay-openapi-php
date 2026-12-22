@@ -14,6 +14,7 @@ use Tpay\OpenApi\Model\Fields\Notification\Marketplace\TransactionStatus;
 use Tpay\OpenApi\Model\Fields\Notification\Marketplace\TransactionTitle;
 use Tpay\OpenApi\Model\Objects\Objects;
 
+/** @psalm-api */
 class MarketplaceTransaction extends Objects
 {
     const OBJECT_FIELDS = [
@@ -72,5 +73,12 @@ class MarketplaceTransaction extends Objects
             $this->transactionDate,
             $this->transactionDescription,
         ];
+    }
+
+    /** @return bool */
+    public function isTestNotification()
+    {
+        return 1 === preg_match('/^TR-[A-Z0-9]+-TST[0-9]+X$/', (string) $this->transactionTitle->getValue())
+            || 1 === preg_match('/^TR-[A-Z0-9]+-TST[0-9]+X$/', (string) $this->transactionId->getValue());
     }
 }

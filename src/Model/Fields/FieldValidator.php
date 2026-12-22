@@ -12,7 +12,7 @@ class FieldValidator implements FieldTypes
      */
     public function isTooLong($maxLength, $value)
     {
-        return (bool) (strlen((string) $value) > $maxLength);
+        return $this->length($value) > $maxLength;
     }
 
     /**
@@ -23,7 +23,7 @@ class FieldValidator implements FieldTypes
      */
     public function isTooShort($minLength, $value)
     {
-        return (bool) (strlen((string) $value) < $minLength);
+        return $this->length($value) < $minLength;
     }
 
     /**
@@ -34,7 +34,7 @@ class FieldValidator implements FieldTypes
      */
     public function isValidPattern($value, $pattern)
     {
-        return !(1 !== preg_match('/'.$pattern.'/', $value));
+        return 1 === preg_match('/^(?:'.$pattern.')$/Du', $value);
     }
 
     /**
@@ -45,15 +45,15 @@ class FieldValidator implements FieldTypes
      */
     public function isValidEnum($value, $enum)
     {
-        if (is_array($enum)) {
-            foreach (explode(' ', $value) as $fieldValue) {
-                if (!in_array($fieldValue, $enum)) {
-                    return false;
-                }
-            }
+        if (!is_array($enum)) {
+            return true;
+        }
+        // the whole value must be one of the allowed values (a value with spaces, e.g. "read write", is listed as such)
+        if (!is_scalar($value)) {
+            return false;
         }
 
-        return true;
+        return in_array((string) $value, array_map('strval', $enum), true);
     }
 
     /**
@@ -79,5 +79,18 @@ class FieldValidator implements FieldTypes
         }
 
         return $isValid;
+    }
+
+    /**
+     * @param mixed $value
+     *
+     * @return int number of UTF-8 characters, or of bytes when the value is not valid UTF-8
+     */
+    private function length($value)
+    {
+        $value = (string) $value;
+        $length = preg_match_all('/./su', $value);
+
+        return false === $length ? strlen($value) : $length;
     }
 }

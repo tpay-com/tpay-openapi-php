@@ -7,6 +7,7 @@ use Tpay\OpenApi\Model\Fields\CreateAlias\Lang;
 use Tpay\OpenApi\Model\Objects\Blik\CreateAliasPay;
 use Tpay\OpenApi\Model\Objects\Objects;
 
+/** @psalm-api */
 class CreateAlias extends Objects
 {
     const OBJECT_FIELDS = [

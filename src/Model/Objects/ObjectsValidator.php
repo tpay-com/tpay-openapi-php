@@ -2,9 +2,10 @@
 
 namespace Tpay\OpenApi\Model\Objects;
 
+use Tpay\OpenApi\Exception\UnexpectedValueException;
 use Tpay\OpenApi\Model\Fields\Field;
-use UnexpectedValueException;
 
+/** @psalm-api */
 class ObjectsValidator
 {
     /** @param Objects $objectClass */

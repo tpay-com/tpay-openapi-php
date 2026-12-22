@@ -16,7 +16,7 @@ final class RedirectPayment extends ExamplesConfig
         if (!isset($_POST['groupId'])) {
             throw new TpayException('No payment group Id, unable to create transaction');
         }
-        $cache = new Cache(null, new SimpleCache(new FilesystemCache(__DIR__.'/cache/')));
+        $cache = Cache::fromPsr16(new SimpleCache(new FilesystemCache(__DIR__.'/cache/')));
         $TpayApi = new TpayApi($cache, self::MERCHANT_CLIENT_ID, self::MERCHANT_CLIENT_SECRET, true, 'read');
         $result = $TpayApi->transactions()->createTransaction($this->getRequestBody());
         if (isset($result['transactionPaymentUrl'])) {

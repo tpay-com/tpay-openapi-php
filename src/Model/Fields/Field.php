@@ -2,8 +2,9 @@
 
 namespace Tpay\OpenApi\Model\Fields;
 
-use InvalidArgumentException;
+use Tpay\OpenApi\Exception\InvalidArgumentException;
 
+/** @psalm-api */
 class Field implements FieldTypes
 {
     /** @var string */
@@ -12,25 +13,25 @@ class Field implements FieldTypes
     /** @var string */
     protected $type;
 
-    /** @var int */
+    /** @var null|int */
     protected $maxLength;
 
-    /** @var int */
+    /** @var null|int */
     protected $minLength;
 
-    /** @var float|int */
+    /** @var null|float|int */
     protected $minimum;
 
-    /** @var float|int */
+    /** @var null|float|int */
     protected $maximum;
 
-    /** @var bool|int */
+    /** @var null|bool|float|int|string */
     protected $value;
 
-    /** @var string */
+    /** @var null|string */
     protected $pattern;
 
-    /** @var array<string> */
+    /** @var null|array<int|string> */
     protected $enum;
 
     /** @var FieldValidator */
@@ -72,18 +73,21 @@ class Field implements FieldTypes
 
     public function setValue($value)
     {
-        $this->checkMaximum($value);
-        $this->checkMinimum($value);
-        $this->checkMaxLength($value);
-        $this->checkMinLength($value);
         if (!is_null($value)) {
+            $this->checkMaximum($value);
+            $this->checkMinimum($value);
+            $this->checkMaxLength($value);
+            $this->checkMinLength($value);
             $this->checkValue($value);
         }
         if (!empty($this->customValidators)) {
             $this->checkCustomValidators($value);
         }
         if (!empty($this->errors)) {
-            throw new InvalidArgumentException(print_r($this->errors, true));
+            $message = implode('; ', $this->errors);
+            $this->errors = [];
+
+            throw new InvalidArgumentException($message);
         }
         $this->value = $value;
 
@@ -108,7 +112,7 @@ class Field implements FieldTypes
 
     public function checkMaximum($value)
     {
-        if ($this->maximum > 0 && $value > $this->maximum) {
+        if (is_numeric($this->maximum) && $value > $this->maximum) {
             $this->errors[] = sprintf(
                 'Value of field %s exceeds the limit. Max allowed %s',
                 $this->name,
@@ -137,7 +141,7 @@ class Field implements FieldTypes
             $this->errors[] = sprintf(
                 'Value of field %s is invalid. Should be one of %s',
                 $this->name,
-                print_r($this->enum, true)
+                implode(', ', $this->enum)
             );
         }
         if (false === $this->FieldValidator->isValueValidType($this->type, $value)) {
@@ -157,6 +161,8 @@ class Field implements FieldTypes
             $result = $validator($value, $this);
 
             if (!$result instanceof FieldValidationResultInterface) {
+                $this->errors = [];
+
                 throw new InvalidArgumentException(
                     'Custom validator must return an instance of FieldValidationResultInterface.'
                 );

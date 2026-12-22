@@ -2,11 +2,12 @@
 
 namespace Tpay\OpenApi\Model\Objects;
 
-use InvalidArgumentException;
 use ReflectionClass;
+use Tpay\OpenApi\Exception\InvalidArgumentException;
 use Tpay\OpenApi\Factory\ArrayObjectFactory;
 use Tpay\OpenApi\Model\Fields\Field;
 
+/** @psalm-api */
 class Objects implements ObjectsInterface
 {
     const OBJECT_FIELDS = [];
@@ -38,6 +39,16 @@ class Objects implements ObjectsInterface
         return true;
     }
 
+    /**
+     * True for a test notification sent from the Tpay merchant panel (not related to any order).
+     *
+     * @return bool
+     */
+    public function isTestNotification()
+    {
+        return false;
+    }
+
     /** @param string $fieldName */
     public function wasFieldProvided($fieldName)
     {
@@ -48,6 +59,20 @@ class Objects implements ObjectsInterface
     public function getName()
     {
         return (new ReflectionClass($this))->getShortName();
+    }
+
+    /**
+     * Sets the fields of this object (and of the nested objects) from an array.
+     *
+     * @param array<string, mixed> $values
+     *
+     * @return $this
+     */
+    public function fill(array $values): self
+    {
+        $object = $this;
+
+        return $this->setObjectValues($object, $values);
     }
 
     /**

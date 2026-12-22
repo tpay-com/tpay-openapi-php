@@ -10,6 +10,7 @@ use Tpay\OpenApi\Model\Fields\Token\TokenType;
 use Tpay\OpenApi\Model\Identifiers\ClientId;
 use Tpay\OpenApi\Model\Objects\Objects;
 
+/** @psalm-api */
 class Token extends Objects
 {
     const OBJECT_FIELDS = [

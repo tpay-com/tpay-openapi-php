@@ -4,15 +4,24 @@ namespace Tpay\Tests\OpenApi\Api\Transactions;
 
 use PHPUnit\Framework\TestCase;
 use Tpay\OpenApi\Api\Transactions\TransactionsApi;
+use Tpay\OpenApi\Exception\InvalidArgumentException;
 use Tpay\OpenApi\Model\Fields\Token\AccessToken;
 use Tpay\OpenApi\Model\Objects\Authorization\Token;
-use Tpay\Tests\OpenApi\Mock\CurlMock;
+use Tpay\Tests\OpenApi\Mock\HttpClientStub;
 
 /**
  * @covers \Tpay\OpenApi\Api\Transactions\TransactionsApi
  */
 class TransactionsApiTest extends TestCase
 {
+    /** @var HttpClientStub */
+    private $http;
+
+    protected function setUp(): void
+    {
+        $this->http = HttpClientStub::queue();
+    }
+
     /** @dataProvider dataCreatingTransaction */
     public function testCreatingTransaction(array $transactionData)
     {
@@ -21,9 +30,9 @@ class TransactionsApiTest extends TestCase
         $token = $this->createMock(Token::class);
         $token->access_token = $accessToken;
 
-        $transactionsApi = new TransactionsApi($token, false);
+        $transactionsApi = new TransactionsApi($token, false, $this->http->transport());
 
-        CurlMock::setConsecutiveReturnedTransfers('"ok"');
+        $this->http->respondWith('"ok"');
 
         $result = $transactionsApi->createTransaction($transactionData);
 
@@ -37,9 +46,9 @@ class TransactionsApiTest extends TestCase
         $token = $this->createMock(Token::class);
         $token->access_token = $accessToken;
 
-        $transactionsApi = new TransactionsApi($token, false);
+        $transactionsApi = new TransactionsApi($token, false, $this->http->transport());
 
-        CurlMock::setConsecutiveReturnedTransfers('"ok"');
+        $this->http->respondWith('"ok"');
 
         $result = $transactionsApi->initApplePay([
             'domainName' => 'secure.tpay.com',
@@ -50,6 +59,15 @@ class TransactionsApiTest extends TestCase
         self::assertSame('ok', $result);
     }
 
+    public function testQrLogoPathWithStreamWrapperIsRejected()
+    {
+        $transactionsApi = new TransactionsApi(new Token(), false, $this->http->transport());
+
+        $this->expectException(InvalidArgumentException::class);
+
+        $transactionsApi->getTransactionQR('TR-1', 'M', 'phar://'.__FILE__.'/logo.png');
+    }
+
     public function testCancelTransaction()
     {
         $accessToken = $this->createMock(AccessToken::class);
@@ -57,9 +75,9 @@ class TransactionsApiTest extends TestCase
         $token = $this->createMock(Token::class);
         $token->access_token = $accessToken;
 
-        $transactionsApi = new TransactionsApi($token, false);
+        $transactionsApi = new TransactionsApi($token, false, $this->http->transport());
 
-        CurlMock::setConsecutiveReturnedTransfers('"ok"');
+        $this->http->respondWith('"ok"');
 
         $result = $transactionsApi->cancelTransaction('ta_ABC');
 

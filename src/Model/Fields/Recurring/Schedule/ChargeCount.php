@@ -5,7 +5,7 @@ namespace Tpay\OpenApi\Model\Fields\Recurring\Schedule;
 use Tpay\OpenApi\Model\Fields\Field;
 
 /**
- * @method getValue(): int
+ * @method int getValue()
  */
 class ChargeCount extends Field
 {

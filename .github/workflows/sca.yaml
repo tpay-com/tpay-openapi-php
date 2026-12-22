@@ -2,14 +2,28 @@ name: Static code analysis
 
 on:
   push:
+  pull_request:
+
+permissions:
+  contents: read
 
 jobs:
   analyse:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
-      - uses: shivammathur/setup-php@v2
+      # Every action must be pinned to a full commit SHA.
+      - name: Verify actions are pinned
+        run: |
+          if grep -rEn 'uses: +[^.#][^@#]*@' .github | grep -vE '@[0-9a-f]{40}( |$)'; then
+            echo 'Pin the actions above to a full commit SHA' >&2
+            exit 1
+          fi
+
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
           php-version: 8.2
           extensions: none, curl, dom, mbstring, simplexml, tokenizer, xml, xmlwriter, fileinfo
@@ -18,6 +32,8 @@ jobs:
       - run: composer install --no-dev --no-progress --classmap-authoritative
 
       - run: composer validate --strict
+
+      - run: composer audit --no-dev
 
       - working-directory: .dev-tools
         run: composer install
@@ -32,4 +48,4 @@ jobs:
         run: ./vendor/bin/phpstan
 
       - working-directory: .dev-tools
-        run: ./vendor/bin/psalm --no-progress --shepherd
+        run: ./vendor/bin/psalm --no-progress

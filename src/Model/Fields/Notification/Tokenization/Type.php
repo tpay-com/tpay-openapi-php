@@ -4,6 +4,7 @@ namespace Tpay\OpenApi\Model\Fields\Notification\Tokenization;
 
 use Tpay\OpenApi\Model\Fields\Field;
 
+/** @psalm-api */
 class Type extends Field
 {
     protected $name = 'type';

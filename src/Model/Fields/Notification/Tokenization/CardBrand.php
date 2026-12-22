@@ -8,5 +8,5 @@ class CardBrand extends Field
 {
     protected $name = 'cardBrand';
     protected $type = self::STRING;
-    protected $enum = ['Mastercard', 'Visa'];
+    protected $enum = ['Mastercard', 'Visa', 'Maestro'];
 }

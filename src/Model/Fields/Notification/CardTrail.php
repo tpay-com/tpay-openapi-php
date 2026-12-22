@@ -5,7 +5,11 @@ namespace Tpay\OpenApi\Model\Fields\Notification;
 use Tpay\OpenApi\Model\Fields\Field;
 
 /**
- * @method getValue(): string
+ * @deprecated Unused legacy class with a typo in its name; use Tpay\OpenApi\Model\Fields\Notification\Tokenization\CardTail instead.
+ *
+ * @method string getValue()
+ *
+ * @psalm-api
  */
 class CardTrail extends Field
 {

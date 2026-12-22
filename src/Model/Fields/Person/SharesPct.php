@@ -5,7 +5,7 @@ namespace Tpay\OpenApi\Model\Fields\Person;
 use Tpay\OpenApi\Model\Fields\Field;
 
 /**
- * @method getValue(): float|int
+ * @method float|int getValue()
  */
 class SharesPct extends Field
 {

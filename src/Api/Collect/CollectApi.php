@@ -5,6 +5,7 @@ namespace Tpay\OpenApi\Api\Collect;
 use Tpay\OpenApi\Api\ApiAction;
 use Tpay\OpenApi\Model\Objects\RequestBody\CollectBankAccount;
 
+/** @psalm-api */
 class CollectApi extends ApiAction
 {
     public function getBankAccounts($page = 1, $limit = 35)

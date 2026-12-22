@@ -4,5 +4,5 @@ namespace Tpay\OpenApi;
 
 final class SdkVersion
 {
-    const VERSION = '2.6.0';
+    const VERSION = '3.0.0';
 }

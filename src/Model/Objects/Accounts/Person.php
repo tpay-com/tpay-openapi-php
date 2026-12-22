@@ -20,6 +20,7 @@ use Tpay\OpenApi\Model\Fields\Person\Surname;
 use Tpay\OpenApi\Model\Fields\Person\TypeOfDocument;
 use Tpay\OpenApi\Model\Objects\Objects;
 
+/** @psalm-api */
 class Person extends Objects
 {
     const OBJECT_FIELDS = [

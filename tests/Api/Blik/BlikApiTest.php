@@ -6,17 +6,25 @@ use PHPUnit\Framework\TestCase;
 use Tpay\OpenApi\Api\Blik\BlikApi;
 use Tpay\OpenApi\Model\Fields\Token\AccessToken;
 use Tpay\OpenApi\Model\Objects\Authorization\Token;
-use Tpay\Tests\OpenApi\Mock\CurlMock;
+use Tpay\Tests\OpenApi\Mock\HttpClientStub;
 
 /**
  * @covers \Tpay\OpenApi\Api\Blik\BlikApi
  */
 class BlikApiTest extends TestCase
 {
+    /** @var HttpClientStub */
+    private $http;
+
+    protected function setUp(): void
+    {
+        $this->http = HttpClientStub::queue();
+    }
+
     /** @dataProvider dataCreateAlias */
     public function testCreateAlias(array $fields)
     {
-        $blikApi = $this->createBlikApiWithCurlMock('"ok"');
+        $blikApi = $this->createBlikApiWithHttpClientStub('"ok"');
 
         $result = $blikApi->createAlias($fields);
 
@@ -25,7 +33,7 @@ class BlikApiTest extends TestCase
 
     public function testGetAlias()
     {
-        $blikApi = $this->createBlikApiWithCurlMock('"ok"');
+        $blikApi = $this->createBlikApiWithHttpClientStub('"ok"');
 
         $result = $blikApi->getAlias('some-alias-value', 'PAYID');
 
@@ -34,7 +42,7 @@ class BlikApiTest extends TestCase
 
     public function testDeleteAlias()
     {
-        $blikApi = $this->createBlikApiWithCurlMock('"ok"');
+        $blikApi = $this->createBlikApiWithHttpClientStub('"ok"');
 
         $result = $blikApi->deleteAlias('some-alias-value', ['aliasType' => 'PAYID']);
 
@@ -82,16 +90,16 @@ class BlikApiTest extends TestCase
         yield 'autopayment type 2 without blikToken' => [$fields];
     }
 
-    private function createBlikApiWithCurlMock($response)
+    private function createBlikApiWithHttpClientStub($response)
     {
         $accessToken = $this->createMock(AccessToken::class);
 
         $token = $this->createMock(Token::class);
         $token->access_token = $accessToken;
 
-        $blikApi = new BlikApi($token, false);
+        $blikApi = new BlikApi($token, false, $this->http->transport());
 
-        CurlMock::setConsecutiveReturnedTransfers($response);
+        $this->http->respondWith($response);
 
         return $blikApi;
     }

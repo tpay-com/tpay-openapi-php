@@ -26,7 +26,8 @@ use Tpay\OpenApi\Model\Fields\Notification\TransactionStatus;
 use Tpay\OpenApi\Model\Fields\Notification\Wallet;
 use Tpay\OpenApi\Model\Objects\Objects;
 
-class BasicPayment extends Objects
+/** @psalm-api */
+class BasicPayment extends Objects implements MerchantIdAware
 {
     const OBJECT_FIELDS = [
         'id' => MerchantId::class,
@@ -136,6 +137,11 @@ class BasicPayment extends Objects
         ];
     }
 
+    public function getMerchantId()
+    {
+        return $this->id->getValue();
+    }
+
     /**
      * Returns associative array containing all notification fields
      *
@@ -144,11 +150,8 @@ class BasicPayment extends Objects
     public function getNotificationAssociative()
     {
         $notification = [];
-        /**
-         * @var string $fieldName
-         * @var string $fieldClass
-         */
-        foreach (static::OBJECT_FIELDS as $fieldName => $fieldClass) {
+        /** @var string $fieldName */
+        foreach (array_keys(static::OBJECT_FIELDS) as $fieldName) {
             if (isset($this->{$fieldName}) && !is_null($this->{$fieldName}->getValue())) {
                 $notification[$fieldName] = $this->{$fieldName}->getValue();
             }
@@ -160,6 +163,6 @@ class BasicPayment extends Objects
     /** @return bool */
     public function isTestNotification()
     {
-        return 1 === preg_match('/^TR-[A-Z0-9]+-TST[0-9]+X$/', $this->tr_id->getValue());
+        return 1 === preg_match('/^TR-[A-Z0-9]+-TST[0-9]+X$/', (string) $this->tr_id->getValue());
     }
 }

@@ -2,7 +2,7 @@
 
 namespace Tpay\OpenApi\Factory;
 
-use InvalidArgumentException;
+use Tpay\OpenApi\Exception\InvalidArgumentException;
 use Tpay\OpenApi\Model\Objects\Accounts\Address as AccountAddress;
 use Tpay\OpenApi\Model\Objects\Accounts\Person;
 use Tpay\OpenApi\Model\Objects\Accounts\PointOfSale as AccountPointOfSale;

@@ -1,6 +1,6 @@
 <?php
 
-namespace Model\Fields\Payer;
+namespace Tpay\Tests\OpenApi\Model\Fields\Payer;
 
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;

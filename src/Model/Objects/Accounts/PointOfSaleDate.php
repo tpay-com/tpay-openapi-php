@@ -6,6 +6,7 @@ use Tpay\OpenApi\Model\Fields\PointOfSaleDate\Create;
 use Tpay\OpenApi\Model\Fields\PointOfSaleDate\Modification;
 use Tpay\OpenApi\Model\Objects\Objects;
 
+/** @psalm-api */
 class PointOfSaleDate extends Objects
 {
     const OBJECT_FIELDS = [

@@ -5,10 +5,10 @@ namespace Tpay\Example\Notifications;
 use Doctrine\Common\Cache\FilesystemCache;
 use PSX\Cache\SimpleCache;
 use Tpay\Example\ExamplesConfig;
+use Tpay\OpenApi\Exception\TpayThrowable;
 use Tpay\OpenApi\Model\Objects\NotificationBody\BasicPayment;
 use Tpay\OpenApi\Utilities\Cache;
 use Tpay\OpenApi\Utilities\CacheCertificateProvider;
-use Tpay\OpenApi\Utilities\TpayException;
 use Tpay\OpenApi\Webhook\JWSVerifiedPaymentNotification;
 
 final class PaymentNotificationExample extends ExamplesConfig
@@ -22,9 +22,17 @@ final class PaymentNotificationExample extends ExamplesConfig
     {
         // if isProd == false -> use sandbox credentials.
         $isProd = true;
-        $cache = new Cache(null, new SimpleCache(new FilesystemCache(__DIR__.'/cache/')));
+        $cache = Cache::fromPsr16(new SimpleCache(new FilesystemCache(__DIR__.'/cache/')));
         $provider = new CacheCertificateProvider($cache);
-        $NotificationWebhook = new JWSVerifiedPaymentNotification($provider, self::MERCHANT_CONFIRMATION_CODE, $isProd);
+        // Merchant id is optional for BasicPayment (md5sum is always verified with the confirmation code),
+        // but when given the `id` field of the notification must match it as well.
+        $NotificationWebhook = new JWSVerifiedPaymentNotification(
+            $provider,
+            self::MERCHANT_CONFIRMATION_CODE,
+            $isProd,
+            null,
+            self::MERCHANT_ID
+        );
 
         return $NotificationWebhook->getNotification();
     }
@@ -48,7 +56,7 @@ try {
     // Ignore and silence other notification types if not expected
     http_response_code(404);
     exit('FALSE');
-} catch (TpayException $exception) {
-    // handle your exception here
+} catch (TpayThrowable $exception) {
+    // handle your exception here (every exception of the library implements TpayThrowable)
     exit('FALSE');
 }

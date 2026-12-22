@@ -5,7 +5,7 @@ namespace Tpay\OpenApi\Model\Fields\Token;
 use Tpay\OpenApi\Model\Fields\Field;
 
 /**
- * @method getValue(): int
+ * @method int getValue()
  */
 class ExpiresIn extends Field
 {

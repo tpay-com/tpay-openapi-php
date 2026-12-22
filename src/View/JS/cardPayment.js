@@ -16,10 +16,18 @@ function CardPayment(url, pubkey) {
             encrypt = new JSEncrypt(),
             decoded = Base64.decode(pubkey),
             encrypted;
+        encrypt.setPublicKey(decoded);
+        try {
+            encrypted = encrypt.encrypt(cd);
+        } catch (e) {
+            encrypted = false;
+        }
+        // never send the form without the encrypted card data (encrypt() returns false on failure)
+        if (typeof encrypted !== 'string' || encrypted === '') {
+            return false;
+        }
         $("#card_continue_btn").fadeOut();
         $("#loading_scr").fadeIn();
-        encrypt.setPublicKey(decoded);
-        encrypted = encrypt.encrypt(cd);
         $("#carddata").val(encrypted);
         $("#card_vendor").val($.payment.cardType(cardNumber));
         $("#card_short_code").val(cardNumber.substr(-4));
@@ -178,8 +186,7 @@ function CardPayment(url, pubkey) {
         var savedId = $('input[name=savedId]:checked').val();
         if ((savedId === 'new' || !$('input[name=savedId]').length) && checkForm()) {
             SubmitPayment();
-        }
-        if ($.isNumeric(savedId) && validateTos(termsOfServiceInput)) {
+        } else if (typeof savedId === 'string' && savedId !== '' && savedId !== 'new' && validateTos(termsOfServiceInput)) {
             $('#saved_card_payment_form').submit();
         }
     });
@@ -204,7 +211,7 @@ function CardPayment(url, pubkey) {
 
 }
 
-$('document').ready(function () {
+$(document).ready(function () {
     $('input[name=savedId]').first().prop('checked', "checked");
     handleForm();
 });

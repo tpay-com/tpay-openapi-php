@@ -6,6 +6,7 @@ use Psr\Cache\CacheItemPoolInterface;
 use Psr\SimpleCache\CacheInterface;
 use SensitiveParameter;
 
+/** @psalm-api */
 class Cache
 {
     private $cacheItemPool;
@@ -19,6 +20,16 @@ class Cache
         if (null === $cacheItemPool && null === $cache) {
             throw new TpayException('Both of cache implementation cannot be null!');
         }
+    }
+
+    public static function fromPsr6(CacheItemPoolInterface $cacheItemPool): self
+    {
+        return new self($cacheItemPool);
+    }
+
+    public static function fromPsr16(CacheInterface $cache): self
+    {
+        return new self(null, $cache);
     }
 
     public function set(

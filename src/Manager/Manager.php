@@ -27,7 +27,7 @@ class Manager
     public function setFields($fields, $strictCheck = true)
     {
         $this->requestBody->strictCheck = $strictCheck;
-        $this->requestBody->setObjectValues($this->requestBody, $fields);
+        $this->requestBody->fill($fields);
         $this->ObjectsValidator->isSetRequiredFields($this->requestBody);
         $this->ObjectsValidator->validate($this->requestBody);
         $this->ObjectsValidator->checkUniqueFields($this->requestBody);

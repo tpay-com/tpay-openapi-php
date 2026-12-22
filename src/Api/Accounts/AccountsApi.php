@@ -6,6 +6,7 @@ use Tpay\OpenApi\Api\ApiAction;
 use Tpay\OpenApi\Model\Objects\RequestBody\Account;
 use Tpay\OpenApi\Model\Objects\RequestBody\Merchant;
 
+/** @psalm-api */
 class AccountsApi extends ApiAction
 {
     /** @param array $queryFields */
@@ -19,7 +20,7 @@ class AccountsApi extends ApiAction
     /** @param string $accountId */
     public function getAccountById($accountId)
     {
-        return $this->run(static::GET, sprintf('/accounts/%s', basename($accountId)));
+        return $this->run(static::GET, $this->buildPath('/accounts/%s', $accountId));
     }
 
     public function getCategories()
@@ -30,7 +31,7 @@ class AccountsApi extends ApiAction
     /** @param string $categoryId */
     public function getCategoryById($categoryId)
     {
-        return $this->run(static::GET, sprintf('/accounts/category/%s', basename($categoryId)));
+        return $this->run(static::GET, $this->buildPath('/accounts/category/%s', $categoryId));
     }
 
     public function getLegalForms()
@@ -41,7 +42,7 @@ class AccountsApi extends ApiAction
     /** @param string $legalFormId */
     public function getLegalFormById($legalFormId)
     {
-        return $this->run(static::GET, sprintf('/accounts/legalForm/%s', basename($legalFormId)));
+        return $this->run(static::GET, $this->buildPath('/accounts/legalForm/%s', $legalFormId));
     }
 
     public function getDocuments()
@@ -52,13 +53,13 @@ class AccountsApi extends ApiAction
     /** @param string $documentId */
     public function getDocumentById($documentId)
     {
-        return $this->run(static::GET, sprintf('/accounts/document/%s', basename($documentId)));
+        return $this->run(static::GET, $this->buildPath('/accounts/document/%s', $documentId));
     }
 
     /** @param string $accountId */
     public function getBalanceByAccountId($accountId)
     {
-        return $this->run(static::GET, sprintf('/accounts/%s/balance', basename($accountId)));
+        return $this->run(static::GET, $this->buildPath('/accounts/%s/balance', $accountId));
     }
 
     /**

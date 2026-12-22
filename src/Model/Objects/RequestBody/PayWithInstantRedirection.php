@@ -10,6 +10,7 @@ use Tpay\OpenApi\Model\Objects\Transactions\BlikPaymentData;
 use Tpay\OpenApi\Model\Objects\Transactions\CardPaymentData;
 use Tpay\OpenApi\Model\Objects\Transactions\Recursive;
 
+/** @psalm-api */
 class PayWithInstantRedirection extends Objects
 {
     const OBJECT_FIELDS = [

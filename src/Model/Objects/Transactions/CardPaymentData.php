@@ -9,6 +9,7 @@ use Tpay\OpenApi\Model\Fields\CardPaymentData\Save;
 use Tpay\OpenApi\Model\Fields\CardPaymentData\Token;
 use Tpay\OpenApi\Model\Objects\Objects;
 
+/** @psalm-api */
 class CardPaymentData extends Objects
 {
     const OBJECT_FIELDS = [

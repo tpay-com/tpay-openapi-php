@@ -14,10 +14,7 @@ class BasicPaymentTest extends TestCase
      */
     public function testIsTestNotificationReturnsTrue($transactionId)
     {
-        $payment = new BasicPayment();
-        $payment->setObjectValues($payment, [
-            'tr_id' => $transactionId,
-        ]);
+        $payment = (new BasicPayment())->fill(['tr_id' => $transactionId]);
 
         $this->assertTrue($payment->isTestNotification());
     }
@@ -29,12 +26,22 @@ class BasicPaymentTest extends TestCase
      */
     public function testIsTestNotificationReturnsFalse($transactionId)
     {
-        $payment = new BasicPayment();
-        $payment->setObjectValues($payment, [
-            'tr_id' => $transactionId,
-        ]);
+        $payment = (new BasicPayment())->fill(['tr_id' => $transactionId]);
 
         $this->assertFalse($payment->isTestNotification());
+    }
+
+    public function testFillSetsFieldsLikeSetObjectValues()
+    {
+        $filled = new BasicPayment();
+        $set = new BasicPayment();
+
+        self::assertSame($filled, $filled->fill(['tr_id' => 'TR-1', 'tr_amount' => 10.5]));
+        $set->setObjectValues($set, ['tr_id' => 'TR-1', 'tr_amount' => 10.5]);
+
+        self::assertSame('TR-1', $filled->tr_id->getValue());
+        self::assertSame(10.5, $filled->tr_amount->getValue());
+        self::assertEquals($set, $filled);
     }
 
     public static function validTestNotificationProvider()

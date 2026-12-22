@@ -5,7 +5,7 @@ namespace Tpay\OpenApi\Model\Fields\CardPaymentData;
 use Tpay\OpenApi\Model\Fields\Field;
 
 /**
- * @method getValue(): string
+ * @method string getValue()
  */
 class PreauthorizedToken extends Field
 {

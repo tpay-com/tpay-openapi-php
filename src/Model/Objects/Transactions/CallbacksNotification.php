@@ -6,6 +6,7 @@ use Tpay\OpenApi\Model\Fields\Person\Email;
 use Tpay\OpenApi\Model\Fields\PointOfSale\Url;
 use Tpay\OpenApi\Model\Objects\Objects;
 
+/** @psalm-api */
 class CallbacksNotification extends Objects
 {
     const OBJECT_FIELDS = [

@@ -7,6 +7,7 @@ use Tpay\OpenApi\Model\Fields\ApplePay\Domain;
 use Tpay\OpenApi\Model\Fields\ApplePay\ValidationUrl;
 use Tpay\OpenApi\Model\Objects\Objects;
 
+/** @psalm-api */
 class InitApplePay extends Objects
 {
     const OBJECT_FIELDS = [
@@ -15,7 +16,21 @@ class InitApplePay extends Objects
         'validationUrl' => ValidationUrl::class,
     ];
 
+    /** @var Domain */
     public $domainName;
+
+    /** @var DisplayName */
     public $displayName;
+
+    /** @var ValidationUrl */
     public $validationUrl;
+
+    public function getRequiredFields()
+    {
+        return [
+            $this->domainName,
+            $this->displayName,
+            $this->validationUrl,
+        ];
+    }
 }

@@ -5,7 +5,7 @@ namespace Tpay\OpenApi\Model\Fields\CreateAlias;
 use Tpay\OpenApi\Model\Fields\Field;
 
 /**
- * @method getValue(): string
+ * @method string getValue()
  */
 class Lang extends Field
 {

@@ -11,6 +11,7 @@ use Tpay\OpenApi\Model\Fields\Recurring\Schedule\Interval;
 use Tpay\OpenApi\Model\Fields\Recurring\Schedule\IntervalType;
 use Tpay\OpenApi\Model\Objects\Objects;
 
+/** @psalm-api */
 class Schedule extends Objects
 {
     const OBJECT_FIELDS = [

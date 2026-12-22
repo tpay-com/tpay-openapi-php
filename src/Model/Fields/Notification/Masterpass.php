@@ -5,7 +5,7 @@ namespace Tpay\OpenApi\Model\Fields\Notification;
 use Tpay\OpenApi\Model\Fields\Field;
 
 /**
- * @method getValue(): int
+ * @method int getValue()
  */
 class Masterpass extends Field
 {

@@ -5,7 +5,9 @@ namespace Tpay\OpenApi\Model\Fields\Account;
 use Tpay\OpenApi\Model\Fields\Field;
 
 /**
- * @method getValue(): int
+ * @method int getValue()
+ *
+ * @psalm-api
  */
 class VerificationStatus extends Field
 {

@@ -2,6 +2,8 @@
 
 namespace Tpay\OpenApi\Utilities;
 
+use Throwable;
+
 /**
  * Masks credentials, payment instrument data and payer personal data before they are written to logs.
  */
@@ -40,6 +42,18 @@ final class SensitiveDataMasker
         'cvv',
         'pan',
         'cardnumber',
+        'paymentinstrument',
+        'alias',
+        'aliases',
+        'blikalias',
+        'aliasvalue',
+        'blikpayid',
+        'payid',
+        // merchant secrets
+        'confirmationcode',
+        'securitycode',
+        'merchantsecret',
+        'md5sum',
         // payer / personal data
         'payer',
         'contact',
@@ -56,15 +70,22 @@ final class SensitiveDataMasker
         'flatnumber',
         'postalcode',
         'taxid',
+        'regon',
+        'krs',
         'pesel',
+        'person',
+        'persons',
+        'contactperson',
         'dateofbirth',
         'serialnumber',
         'ip',
         'useragent',
+        'account',
         'accountnumber',
         'accountno',
         'bankaccount',
         'iban',
+        'receiver',
     ];
 
     const SENSITIVE_HEADERS = [
@@ -75,6 +96,9 @@ final class SensitiveDataMasker
         'xapikey',
     ];
 
+    /** Returned by maskString() when the text cannot be masked reliably (e.g. PCRE backtrack limit). */
+    const MASKING_ERROR = '[MASKING_ERROR]';
+
     /**
      * @param mixed $data
      *
@@ -82,6 +106,9 @@ final class SensitiveDataMasker
      */
     public static function maskData($data)
     {
+        if ($data instanceof Throwable) {
+            return $data;
+        }
         if (is_object($data)) {
             $data = json_decode((string) json_encode($data), true);
         }
@@ -103,35 +130,25 @@ final class SensitiveDataMasker
     }
 
     /**
-     * @param array<string> $headers headers in "Name: value" format
+     * @param array<string, string> $headers name => value
      *
-     * @return array<string>
+     * @return array<string, string>
      */
     public static function maskHeaders(array $headers)
     {
-        $result = [];
-        foreach ($headers as $key => $header) {
-            if (!is_string($header) || false === strpos($header, ':')) {
-                $result[$key] = $header;
-
-                continue;
+        foreach ($headers as $name => $value) {
+            if (in_array(self::normalize((string) $name), self::SENSITIVE_HEADERS, true)) {
+                $headers[$name] = preg_match('/^(Bearer|Basic|Digest)\s/i', (string) $value, $matches) ? $matches[1].' '.self::MASK : self::MASK;
             }
-            [$name, $value] = explode(':', $header, 2);
-            if (!in_array(self::normalize($name), self::SENSITIVE_HEADERS, true)) {
-                $result[$key] = $header;
-
-                continue;
-            }
-            $value = trim($value);
-            $scheme = preg_match('/^(Bearer|Basic|Digest)\s/i', $value, $matches) ? $matches[1].' ' : '';
-            $result[$key] = sprintf('%s: %s%s', $name, $scheme, self::MASK);
         }
 
-        return $result;
+        return $headers;
     }
 
     /**
-     * Best-effort masking of free text (e.g. exception messages, already JSON-encoded payloads).
+     * Masks a URL or a short free text (e.g. an exception message of the HTTP client): Bearer / Basic credentials,
+     * the BLIK alias in /blik/alias/<value> and sensitive key=value pairs. Structured data goes through maskData().
+     * Fails closed: when a regular expression fails, MASKING_ERROR is returned instead of the unmasked text.
      *
      * @param string $text
      *
@@ -143,34 +160,38 @@ final class SensitiveDataMasker
             return $text;
         }
 
-        // Bearer / Basic credentials anywhere in the text
         $text = preg_replace('/\b(Bearer|Basic)\s+[A-Za-z0-9\-._~+\/]+=*/i', '$1 '.self::MASK, $text);
+        if (null !== $text) {
+            $text = preg_replace('~(/blik/alias/)[^?/\s"#]+~i', '$1'.self::MASK, $text);
+        }
+        if (null !== $text) {
+            // keys of nested query parameters too: payer[email]=..., payer%5Bemail%5D=...
+            $text = preg_replace_callback(
+                '/([?&\s]|^)([A-Za-z0-9_\-.%\[\]]+)=([^&\s"]*)/',
+                function ($matches) {
+                    return self::isSensitiveQueryKey($matches[2]) ? $matches[1].$matches[2].'='.self::MASK : $matches[0];
+                },
+                $text
+            );
+        }
 
-        // "key": "value" / "key": 123 in JSON
-        $text = preg_replace_callback(
-            '/"([A-Za-z0-9_\-]+)"(\s*:\s*)("(?:[^"\\\\]|\\\\.)*"|-?\d+(?:\.\d+)?)/',
-            function ($matches) {
-                if (!self::isSensitiveKey($matches[1])) {
-                    return $matches[0];
-                }
+        return null === $text ? self::MASKING_ERROR : $text;
+    }
 
-                return sprintf('"%s"%s"%s"', $matches[1], $matches[2], self::MASK);
-            },
-            $text
-        );
+    /**
+     * A query parameter name is sensitive when any of its parts is (payer[email], data.card, payer%5Bemail%5D).
+     *
+     * @param string $key
+     */
+    private static function isSensitiveQueryKey($key): bool
+    {
+        foreach ((array) preg_split('/[\[\].]+/', rawurldecode($key), -1, PREG_SPLIT_NO_EMPTY) as $part) {
+            if (self::isSensitiveKey((string) $part)) {
+                return true;
+            }
+        }
 
-        // key=value in query strings / form bodies
-        return preg_replace_callback(
-            '/([?&\s]|^)([A-Za-z0-9_\-]+)=([^&\s"]*)/',
-            function ($matches) {
-                if (!self::isSensitiveKey($matches[2])) {
-                    return $matches[0];
-                }
-
-                return $matches[1].$matches[2].'='.self::MASK;
-            },
-            $text
-        );
+        return false;
     }
 
     /**

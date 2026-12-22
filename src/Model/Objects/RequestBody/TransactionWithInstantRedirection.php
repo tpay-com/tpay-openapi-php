@@ -11,6 +11,7 @@ use Tpay\OpenApi\Model\Objects\Objects;
 use Tpay\OpenApi\Model\Objects\Transactions\Callbacks;
 use Tpay\OpenApi\Model\Objects\Transactions\Payer;
 
+/** @psalm-api */
 class TransactionWithInstantRedirection extends Objects
 {
     const OBJECT_FIELDS = [

@@ -15,6 +15,7 @@ use Tpay\OpenApi\Model\Objects\Merchant\ContactPerson;
 use Tpay\OpenApi\Model\Objects\Merchant\PointOfSale;
 use Tpay\OpenApi\Model\Objects\Objects;
 
+/** @psalm-api */
 class Merchant extends Objects
 {
     const OBJECT_FIELDS = [

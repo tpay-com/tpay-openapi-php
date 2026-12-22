@@ -9,6 +9,7 @@ use Tpay\OpenApi\Model\Fields\TokenPaymentData\RocText;
 use Tpay\OpenApi\Model\Fields\TokenPaymentData\TokenValue;
 use Tpay\OpenApi\Model\Objects\Objects;
 
+/** @psalm-api */
 class TokenPaymentData extends Objects
 {
     const OBJECT_FIELDS = [

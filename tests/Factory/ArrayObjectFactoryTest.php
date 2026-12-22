@@ -1,6 +1,6 @@
 <?php
 
-namespace Factory;
+namespace Tpay\Tests\OpenApi\Factory;
 
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;

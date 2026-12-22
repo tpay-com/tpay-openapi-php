@@ -4,6 +4,7 @@ namespace Tpay\OpenApi\Model\Objects\Transactions;
 
 use Tpay\OpenApi\Model\Objects\Objects;
 
+/** @psalm-api */
 class Callbacks extends Objects
 {
     const OBJECT_FIELDS = [

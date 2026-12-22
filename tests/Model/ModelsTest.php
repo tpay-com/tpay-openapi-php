@@ -1,6 +1,6 @@
 <?php
 
-namespace Tpay\OpenApi\Tests\Model;
+namespace Tpay\Tests\OpenApi\Model;
 
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
